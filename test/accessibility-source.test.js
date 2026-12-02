@@ -22,11 +22,11 @@ test("landing controls match the integrated artwork and game states", () => {
   assert.match(landingScript, /button\.disabled = !selectedRole/);
 });
 
-test("Sam Tim Solutions is credited from both site states", () => {
+test("Social Fabric Software is credited from both site states", () => {
   const destination = "https://samobrienolinger.github.io/SamOBrienOlinger/";
   assert.equal(html.match(new RegExp(`href="${destination}"`, "g"))?.length, 2);
-  assert.match(html, /<footer class="landing-footer site-credit-bar">[\s\S]*Sam Tim Solutions[\s\S]*<\/footer>/);
-  assert.match(html, /<footer class="game-footer">[\s\S]*class="site-credit-bar"[\s\S]*Sam Tim Solutions[\s\S]*<\/footer>/);
+  assert.match(html, /<footer class="landing-footer site-credit-bar">[\s\S]*Social Fabric Software[\s\S]*<\/footer>/);
+  assert.match(html, /<footer class="game-footer">[\s\S]*class="site-credit-bar"[\s\S]*Social Fabric Software[\s\S]*<\/footer>/);
   assert.equal(html.match(/target="_blank" rel="noopener noreferrer"/g)?.length, 2);
   assert.match(css, /\.site-credit-bar a:focus-visible/);
   assert.match(css, /\.site-credit-bar a \{[\s\S]*min-height: 40px/);
