@@ -39,6 +39,7 @@
       <p id="landing-status" class="landing-status mobile-landing-status" aria-live="polite" aria-atomic="true"></p>
       <button class="landing-control landing-begin" type="button" data-enter-hunt disabled aria-describedby="landing-status">Begin the Chase</button>
       <label class="guided-choice"><input id="guided-mode" type="checkbox"><span><strong>Guide my first chase</strong><small>Helpful prompts while you learn the chart</small></span></label>
+      <p><a class="landing-control landing-how" href="campaign.html">Explore the three-day campaign</a></p>
       <div class="landing-actions" aria-label="About the game">
         <button class="landing-control landing-how" id="how-to-play" type="button" aria-haspopup="dialog">How to Play</button>
         <button class="landing-control landing-about" id="about-tale" type="button" aria-haspopup="dialog">About the Tale</button>
@@ -97,9 +98,10 @@
     </ol>
     <p>The chart marks every attempted square. Review earlier attempts in the Chase record as Moby Dick or the Captain’s log as Ahab.</p><button type="button" data-close-landing-dialog>Return to the Chase</button></dialog>
   <dialog id="about-dialog" class="landing-dialog" aria-labelledby="about-dialog-title"><h2 id="about-dialog-title">About the Tale</h2><p>Moby Dick and Captain Ahab meet in the final chase of Herman Melville’s <em>Moby-Dick</em>. This game turns that confrontation into a short coordinate chase of vengeance, survival and fate.</p><button type="button" data-close-landing-dialog>Return to the Chase</button></dialog>
-  <dialog id="result-dialog" class="result-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message"><p class="dialog-kicker" id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-message"></p><p id="result-statline" class="result-statline"></p><img id="victory-artwork" class="victory-artwork" src="assets/images/moby-victory.jpeg" alt="A white whale beneath the waves as the wrecked Pequod sinks above it." width="570" height="726" hidden><button id="play-again" type="button">Take up the chase again</button><button class="secondary-dialog-button" id="choose-role" type="button">Choose another side</button></dialog>
+  <dialog id="result-dialog" class="result-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message"><p class="dialog-kicker" id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-message"></p><p id="result-statline" class="result-statline"></p><p id="target-reveal"></p><img id="victory-artwork" class="victory-artwork" src="assets/images/moby-victory.jpeg" alt="A white whale beneath the waves as the wrecked Pequod sinks above it." width="570" height="726" hidden><button id="play-again" type="button">Take up the chase again</button><button class="secondary-dialog-button" id="choose-role" type="button">Choose another side</button></dialog>
 
   <script src="landing.js?v=20261101-3"></script>
   <script type="module" src="script.js?v=20261101-3"></script>
 </body>
 </html>
+
