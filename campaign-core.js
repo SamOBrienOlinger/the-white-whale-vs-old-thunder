@@ -2,7 +2,7 @@ export const DIFFICULTIES = Object.freeze({
   novice: { size: 7, attempts: 7, hits: 2 },
   classic: { size: 7, attempts: 5, hits: 2 },
   expert: { size: 7, attempts: 4, hits: 3 },
-  legendary: { size: 9, attempts: 5, hits: 3 }
+  legendary: { size: 9, attempts: 4, hits: 3 }
 });
 export const DAYS = [
   { title: 'Day one · The open sea', weather: 'Clear skies' },
