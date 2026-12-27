@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d2420">
+  <title>The Three-Day Chase | The White Whale versus Old Thunder</title>
+  <link rel="stylesheet" href="campaign.css">
+  <script type="module" src="campaign.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8.5 4 5 4 1.5 5v14C5 18 8.5 18 12 20c3.5-2 7-2 10.5-1V5C19 4 15.5 4 12 6v14"/></symbol>
+    <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12c0 6-1 12-6 12S6 9 6 3Zm0 2H2c0 4 2 6 6 7m10-7h4c0 4-2 6-6 7m-4 3v3c0 2-1 3-4 3h8c-3 0-4-1-4-3"/></symbol>
+    <symbol id="sun" viewBox="0 0 32 32"><path d="M2 21h28M5 25h22M11 29h10M8 21a8 8 0 1 1 16 0M16 3v5M3 9l4 4M29 9l-4 4M1 16l3 1M31 16l-3 1M9 5l1 3M23 5l-1 3"/></symbol>
+    <symbol id="storm" viewBox="0 0 32 32"><path d="M9 21a6 6 0 0 1-1-12 9 9 0 0 1 17 2 5 5 0 1 1 0 10h-3M17 13l-6 9h5l-2 8 8-12h-6Z"/></symbol>
+    <symbol id="wave" viewBox="0 0 32 32"><path d="M1 22C11 22 9 4 21 4c6 0 9 4 9 9-4-7-13 0-8 6 2 2 5 3 8 3M9 21c4-3 5-11 11-12m-5 12q-1-2 1-5M2 27q3 0 7-3 7 6 14 0 4 3 7 3"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <a class="back" href="index.html" aria-label="Original chase" title="Return to the original chase"><svg aria-hidden="true"><use href="#arrow"/></svg><span>Original chase</span></a>
+    <span class="book-title">The White Whale <em>versus</em> Old Thunder</span>
+    <button id="sound" type="button" aria-pressed="false" aria-label="Sea ambience" title="Play sea ambience">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 9h4l6-5v16l-6-5H2Z"/>
+        <path class="mute" d="m16 9 6 6m-6 0 6-6"/>
+        <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+      </svg>
+      <span>Sea ambience</span>
+    </button>
+  </header>
+
+  <main>
+    <section id="setup" aria-labelledby="title">
+      <div class="leaf frontispiece">
+        <p class="running-head">The last chase <span aria-hidden="true">II</span></p>
+        <h1 id="title">The Three-Day <em>Chase</em></h1>
+        <figure>
+          <img src="assets/images/chase-frontispiece.webp" width="1254" height="1254" fetchpriority="high" alt="The scarred White Whale breaches above the Pequod in a storm-tossed sea.">
+          <figcaption>
+            <q>A hump like a <span>snow-hill!</span> It is <span>Moby Dick!</span></q>
+            <cite>Herman Melville, <span>Moby-Dick, Ch. CXXXIII</span></cite>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="leaf choices">
+        <p class="running-head">A tale of vengeance &amp; fate</p>
+        <form id="start">
+          <fieldset>
+            <legend>Choose your side</legend>
+            <p class="tagline">For three days the <i>Pequod</i> gives chase. Win two of those days to decide the fate of ship and whale.</p>
+            <div class="roles">
+              <label>
+                <input type="radio" name="side" value="moby" checked>
+                <span class="portrait whale">
+                  <img src="assets/images/role-icon-moby-engraved.webp" alt="">
+                  <strong>Moby Dick</strong>
+                  <em>Sink the Pequod</em>
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="side" value="ahab">
+                <span class="portrait captain">
+                  <img src="assets/images/role-icon-ahab-engraved.webp" alt="">
+                  <strong>Captain Ahab</strong>
+                  <em>Hunt the White Whale</em>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset aria-describedby="rules">
+            <legend>Difficulty</legend>
+            <div class="levels">
+              <label><input type="radio" name="level" value="novice"><span>Novice</span></label>
+              <label><input type="radio" name="level" value="classic" checked><span>Classic</span></label>
+              <label><input type="radio" name="level" value="expert"><span>Expert</span></label>
+              <label><input type="radio" name="level" value="legendary"><span>Legendary</span></label>
+            </div>
+            <p id="rules" aria-live="polite"></p>
+          </fieldset>
+          <button type="submit" class="primary">Begin campaign <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </form>
+        <div class="secondary">
+          <button type="button" id="help"><svg aria-hidden="true"><use href="#book"/></svg>How to play</button>
+          <button type="button" id="show-records"><svg aria-hidden="true"><use href="#trophy"/></svg>Best records</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="play" hidden aria-labelledby="day">
+      <header class="day-heading">
+        <p class="running-head">The Three-Day Chase</p>
+        <h2 id="day" tabindex="-1"></h2>
+        <p id="weather"></p>
+        <ol class="voyage" aria-label="Campaign itinerary">
+          <li><svg aria-hidden="true"><use href="#sun"/></svg><span>Day I</span>The open sea</li>
+          <li><svg aria-hidden="true"><use href="#storm"/></svg><span>Day II</span>The gathering storm</li>
+          <li><svg aria-hidden="true"><use href="#wave"/></svg><span>Day III</span>The final chase</li>
+        </ol>
+      </header>
+      <div class="navigation">
+        <h3 id="station"></h3>
+        <p id="sailing-as"></p>
+        <p id="stats"></p>
+        <div class="bearing">
+          <svg viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="24" stroke-dasharray="1 3.71"/>
+            <path d="M28 1v6m27 21h-6M28 55v-6M1 28h6"/>
+            <circle class="centre" cx="28" cy="28" r="6"/>
+            <g id="needle">
+              <path d="m28 10 5 18H23Z" fill="currentColor"/>
+              <path d="m28 46 5-18H23Z" fill="#eddab7"/>
+              <circle cx="28" cy="28" r="2" fill="#eddab7"/>
+            </g>
+          </svg>
+          <p id="status" role="status"></p>
+        </div>
+        <div id="power">
+          <button type="button" id="ability"></button>
+          <p id="ability-note" role="status"></p>
+        </div>
+        <div id="result" hidden>
+          <h3 id="result-title" tabindex="-1"></h3>
+          <p id="result-copy"></p>
+          <button type="button" class="primary" id="next">Next day</button>
+        </div>
+      </div>
+      <div class="chart-area">
+        <div class="chart-wrap" tabindex="0" role="region" aria-label="Sea chart">
+          <div id="chart" role="group" aria-label="Coordinate chart"></div>
+        </div>
+        <p id="chart-hint" hidden>Scroll sideways to see the rest of the chart.</p>
+      </div>
+      <div class="journal">
+        <details>
+          <summary id="log-title">Chase record</summary>
+          <ol id="log"></ol>
+        </details>
+        <button type="button" id="restart">Return to setup</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026</span>
+    <a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer" aria-label="Social Fabric Software (opens in a new tab)">Social Fabric Software</a>
+    <a href="privacy.html">Privacy</a>
+  </footer>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog"><button aria-label="Close instructions"><svg aria-hidden="true"><use href="#cross"/></svg></button></form>
+    <h2 id="guide-title">How to play</h2>
+    <p>As Moby Dick, hunt the Pequod. As Captain Ahab, hunt the white whale. Win at least two days to win the campaign.</p>
+    <ol>
+      <li><strong>Search the chart.</strong> Your opponent covers five squares in a straight line, across or down. Pick an untried square to strike.</li>
+      <li><strong>Read the signs.</strong> A miss gives the direction and distance to the nearest part of your target. A hit means it’s time to try a neighbouring square.</li>
+      <li><strong>Use one clue each day.</strong> Echo-location tells you whether the ship lies in one row or spans several. The lookout tells you which part of the chart holds the whale’s centre.</li>
+    </ol>
+    <p>Reach the required hits before your chances run out. At day’s end, double outlines reveal the full target.</p>
+    <p class="tip">Use touch or mouse, or move with the arrow keys and press Enter to strike.</p>
+  </dialog>
+  <dialog id="logbook" aria-labelledby="records-title">
+    <form method="dialog"><button aria-label="Close records"><svg aria-hidden="true"><use href="#cross"/></svg></button></form>
+    <h2 id="records-title">Best records</h2>
+    <div id="records"></div>
+    <p class="tip">Your best campaign for each side and difficulty stays in this browser.</p>
+  </dialog>
+</body>
+</html>

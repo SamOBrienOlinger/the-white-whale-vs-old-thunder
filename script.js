@@ -319,6 +319,7 @@ function endGame(won) {
   dialogTitle.textContent = result.title;
   dialogMessage.textContent = result.message;
   resultStatline.textContent = `${game.hits.length} of ${REQUIRED_HITS} ${activeCopy().hitPlural} · ${game.attempts.length} of ${MAX_ATTEMPTS} chances used`;
+  document.getElementById("target-reveal").textContent = "Hidden target: " + game.target.join(", ") + ".";
   dialog.dataset.result = won ? "win" : "loss";
   const mobyWins = game.role === "moby" ? won : !won;
   victoryArtwork.src = mobyWins ? "assets/images/moby-victory.jpeg" : "assets/images/ahab-victory.png";
@@ -428,3 +429,4 @@ if (window.__whiteWhalePendingRole) {
 }
 
 document.dispatchEvent(new Event("whitewhale:ready"));
+

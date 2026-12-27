@@ -410,6 +410,7 @@ input[type="checkbox"]:focus-visible { outline: 2px solid #74422c; outline-offse
   border-top: 1px solid var(--leaf-rule);
 }
 .landing-how, .landing-about { border: 0; padding: .5rem .2rem; min-height: 44px; font-size: .82rem; text-decoration: underline; text-decoration-color: #a9987c; text-underline-offset: .3em; }
+a.landing-control { display: grid; place-items: center; text-align: center; }
 .landing-footer.site-credit-bar { color: #c0c1ad; }
 .landing-footer.site-credit-bar a { color: #dedcc9; }
 .landing-footer.site-credit-bar a:hover { color: #fff3db; }

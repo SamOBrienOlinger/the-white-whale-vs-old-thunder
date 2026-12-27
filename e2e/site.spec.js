@@ -77,9 +77,9 @@ test('the integrated landing screen is responsive on a mobile viewport', async (
   expect(artwork.y + artwork.height).toBeLessThanOrEqual(panel.y);
 
   const controls = page.locator('.landing-control');
-  await expect(controls).toHaveCount(5);
-  for (let index = 0; index < 5; index += 1) {
-    const box = await controls.nth(index).boundingBox();
+  await expect(controls).toHaveCount(6);
+  for (const control of await controls.all()) {
+    const box = await control.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
   }

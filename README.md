@@ -19,6 +19,10 @@ A literary coordinate game inspired by the final chase in Moby-Dick. Choose Moby
 - A book-inspired title screen, with the original illustration on weathered paper, fine printed rules and an adjacent choice panel that stacks on phones.
 - Keyboard board navigation, accessible live status feedback, reduced-motion support and replay.
 
+## Three-day campaign (optional)
+
+Open `campaign.html` from the title screen for four difficulty settings, role-specific clues, weather, revealed targets, an optional synthetic ambience toggle, and local personal bests. Classic chase retains its original rules and now reveals the target in its result dialog. Campaign victory means winning at least two of three encounters. Difficulty settings are experimental.
+
 ## Using the project
 
 1. Choose Moby Dick or Captain Ahab, then select **Begin the Chase**.
@@ -125,3 +129,4 @@ Reuse terms are recorded in [LICENSE](LICENSE). Third-party assets and dependenc
 Repository maintained in [Sam O’Brien-Olinger’s GitHub account](https://github.com/SamOBrienOlinger). For a problem or suggested improvement, [open an issue](https://github.com/SamOBrienOlinger/the-white-whale-vs-old-thunder/issues) with the affected page or command, steps to reproduce, and expected behaviour.
 
 [Back to top](#the-white-whale-versus-old-thunder)
+
