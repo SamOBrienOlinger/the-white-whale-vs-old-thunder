@@ -1,22 +1,252 @@
-import {DAYS,newChase,coord,strike,ability,campaignResult} from './campaign-core.js';
-const $=id=>document.getElementById(id);
-let game, completed=[], role, level, soundContext, soundSource;
-function readRecords(){try{return JSON.parse(localStorage.getItem('white-whale-campaign-records'))||{};}catch{return {};}}
-function showRecords(){const r=readRecords();$('records').textContent=Object.entries(r).map(([k,v])=>k.replace(':',' / ')+': '+v.wins+'/3 days won, '+v.attempts+' attempts').join(' · ')||'No campaign records yet. Records stay in this browser.';}
-function startDay(day){$('next').hidden=false;game=newChase(level,role,day);$('setup').hidden=true;$('play').hidden=false;$('result').hidden=true;$('day').textContent=DAYS[day].title;$('weather').textContent=DAYS[day].weather;$('play').dataset.storm=String(day>0);$('ability').textContent=role==='moby'?'Use echo-location':'Call the lookout';$('ability-note').textContent='One special clue per day.';$('status').textContent='Choose a coordinate.';render();$('day').focus();}
-function render(focusIndex){
-  $('stats').textContent=game.hits.length+'/'+game.rules.hits+' strikes · '+(game.rules.attempts-game.attempts.length)+' chances left';
-  $('ability').disabled=game.abilityUsed||game.status!=='playing';
-  const grid=$('chart');grid.style.setProperty('--size',game.rules.size);grid.replaceChildren();
-  for(let i=0;i<game.rules.size**2;i++){const btn=document.createElement('button');const hit=game.hits.includes(i), tried=game.attempts.includes(i), revealed=game.status!=='playing'&&game.target.includes(i);btn.textContent=coord(i,game.rules.size)+(hit?' ✓':tried?' ×':revealed?' ◆':'');btn.disabled=tried||game.status!=='playing';if(hit)btn.dataset.hit='';else if(tried)btn.dataset.miss='';if(revealed)btn.dataset.target='';btn.setAttribute('aria-label',coord(i,game.rules.size)+(hit?', hit':tried?', miss':revealed?', target':''));btn.addEventListener('click',()=>{if(!strike(game,i))return;const clue=game.clues.at(-1);$('status').textContent=coord(i,game.rules.size)+': '+clue.text;render(i);if(game.status!=='playing')finishDay();});grid.append(btn);}
-  $('log').replaceChildren(...game.clues.map(c=>{const li=document.createElement('li');li.textContent=coord(c.i,game.rules.size)+' — '+c.text;return li;}));
-  if(focusIndex!==undefined&&game.status==='playing'){const buttons=[...grid.children];(buttons.slice(focusIndex+1).find(b=>!b.disabled)||buttons.find(b=>!b.disabled))?.focus();}
+import { ROLE_COPY } from './role-copy.js';
+import { DIFFICULTIES, DAYS, newChase, coord, strike, hint, ability, campaignResult } from './campaign-core.js';
+
+const $ = id => document.getElementById(id);
+const form = $('start');
+const soundButton = $('sound');
+const recordKey = 'white-whale-campaign-records';
+const bearings = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const itinerary = document.querySelectorAll('.voyage li');
+let game, soundContext, soundSource;
+let completed = [];
+
+function showRules() {
+  const { size, attempts, hits } = DIFFICULTIES[form.elements.level.value];
+  $('rules').innerHTML = `${size} × ${size} chart <b>·</b> ${attempts} chances <b>·</b> ${hits} hits to win`;
 }
-function finishDay(){completed.push(game);$('result').hidden=false;$('result-title').textContent=game.status==='won'?'Chase won':'Chase lost';$('result-copy').textContent='The hidden target was '+game.target.map(i=>coord(i,game.rules.size)).join(', ')+'.';$('next').textContent=game.day===2?'Finish campaign':'Continue to day '+(game.day+2);$('result-title').focus();}
-$('start').addEventListener('submit',e=>{e.preventDefault();role=$('side').value;level=$('level').value;completed=[];startDay(0);});
-$('ability').addEventListener('click',()=>{const clue=ability(game);if(clue){$('ability-note').textContent=clue;$('status').textContent=clue;$('ability').disabled=true;}});
-$('next').addEventListener('click',()=>{if(game.day<2){startDay(game.day+1);return;}const r=campaignResult(completed), records=readRecords(),key=role+':'+level,old=records[key];if(!old||r.wins>old.wins||(r.wins===old.wins&&r.attempts<old.attempts)){records[key]=r;try{localStorage.setItem('white-whale-campaign-records',JSON.stringify(records));}catch{}}$('result-title').textContent=r.wins>=2?'Campaign won':'Campaign complete';$('result-copy').textContent=r.wins+' of 3 days won · '+r.strikes+' strikes · '+r.attempts+' attempts.';$('next').hidden=true;$('result-title').focus();});
-$('restart').addEventListener('click',()=>{$('play').hidden=true;$('setup').hidden=false;$('next').hidden=false;showRecords();$('side').focus();});
-$('sound').addEventListener('click',async()=>{if(soundContext){await soundContext.close();soundContext=null;soundSource=null;$('sound').textContent='Play ambience';$('sound').setAttribute('aria-pressed','false');return;}try{soundContext=new (window.AudioContext||window.webkitAudioContext)();const length=soundContext.sampleRate*3,buffer=soundContext.createBuffer(1,length,soundContext.sampleRate),data=buffer.getChannelData(0);let last=0;for(let i=0;i<length;i++){last=(last+0.02*(Math.random()*2-1))/1.02;data[i]=last*3;}soundSource=soundContext.createBufferSource();soundSource.buffer=buffer;soundSource.loop=true;const filter=soundContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=400;const gain=soundContext.createGain();gain.gain.value=.18;soundSource.connect(filter).connect(gain).connect(soundContext.destination);await soundContext.resume();soundSource.start();$('sound').textContent='Stop ambience';$('sound').setAttribute('aria-pressed','true');}catch{if(soundContext)await soundContext.close().catch(()=>{});soundContext=null;$('sound').textContent='Ambience unavailable';}});
-$('chart').addEventListener('keydown',e=>{const buttons=[...$('chart').children],i=buttons.indexOf(document.activeElement);if(i<0)return;const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-game.rules.size,ArrowDown:game.rules.size}[e.key];if(!delta)return;e.preventDefault();for(let j=i+delta;j>=0&&j<buttons.length;j+=delta){if(!buttons[j].disabled){buttons[j].focus();break;}}});
+
+function readRecords() {
+  try {
+    return JSON.parse(localStorage.getItem(recordKey)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function showRecords() {
+  const records = readRecords();
+  $('records').replaceChildren();
+  for (const [side, { name }] of Object.entries(ROLE_COPY)) {
+    for (const level of Object.keys(DIFFICULTIES)) {
+      const best = records[side + ':' + level];
+      if (!best) continue;
+      const entry = document.createElement('p');
+      const heading = document.createElement('strong');
+      heading.textContent = name + ' · ' + level;
+      entry.append(heading, `${best.wins}/3 days won · ${best.attempts} attempts`);
+      $('records').append(entry);
+    }
+  }
+  if (!$('records').childElementCount) {
+    $('records').textContent = 'Finish your first three-day campaign to enter a record.';
+  }
+}
+
+function updateWeather() {
+  const wins = completed.filter(d => d.status === 'won').length;
+  $('weather').textContent = DAYS[game.day].weather + ' · ' + wins + (wins === 1 ? ' day won' : ' days won');
+}
+
+function startDay(day) {
+  const { side, level } = form.elements;
+  game = newChase(level.value, side.value, day);
+  $('setup').hidden = true;
+  $('play').hidden = false;
+  $('result').hidden = true;
+  $('power').hidden = false;
+  $('next').hidden = false;
+  $('day').textContent = DAYS[day].title;
+  updateWeather();
+  $('needle').classList.remove('pointing');
+  const role = ROLE_COPY[game.role];
+  $('station').textContent = role.heading;
+  $('log-title').textContent = role.logTitle;
+  $('sailing-as').textContent = role.name + ' · ' + game.level;
+  itinerary.forEach((entry, index) => {
+    if (day === index) entry.setAttribute('aria-current', 'step');
+    else entry.removeAttribute('aria-current');
+  });
+  $('ability').textContent = game.role === 'moby' ? 'Use echo-location' : 'Call the lookout';
+  $('ability-note').textContent = 'One special clue per day.';
+  $('status').textContent = 'Pick a square to find ' + role.target + '.';
+  $('log').parentElement.open = false;
+  render();
+  chartFrame.scrollLeft = 0;
+  updateChartHint();
+  $('day').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+const chartFrame = $('chart').parentElement;
+const chartHint = $('chart-hint');
+function updateChartHint() {
+  chartHint.hidden = chartFrame.scrollWidth <= chartFrame.clientWidth + 1;
+}
+new ResizeObserver(updateChartHint).observe(chartFrame);
+
+function render(focusIndex) {
+  const { rules, hits, attempts, target, status, clues } = game;
+  const remaining = rules.attempts - attempts.length;
+  $('stats').textContent = `${hits.length}/${rules.hits} strikes · ${remaining} ${remaining === 1 ? 'chance' : 'chances'} left`;
+  $('ability').disabled = game.abilityUsed || status !== 'playing';
+  const grid = $('chart');
+  grid.style.setProperty('--size', rules.size);
+  grid.replaceChildren();
+  for (let i = 0; i < rules.size ** 2; i++) {
+    const btn = document.createElement('button');
+    const hit = hits.includes(i);
+    const tried = attempts.includes(i);
+    const revealed = status !== 'playing' && target.includes(i);
+    btn.textContent = coord(i, rules.size);
+    btn.disabled = tried || status !== 'playing';
+    if (hit) btn.dataset.hit = '';
+    else if (tried) btn.dataset.miss = '';
+    if (revealed) btn.dataset.target = '';
+    btn.setAttribute('aria-label', btn.textContent + (hit ? ', hit' : tried ? ', miss' : revealed ? ', target' : ''));
+    grid.append(btn);
+  }
+
+  $('log').replaceChildren(...clues.map(clue => {
+    const li = document.createElement('li');
+    li.textContent = coord(clue.i, rules.size) + ' — ' + clue.text;
+    return li;
+  }));
+  if (!clues.length) {
+    const empty = document.createElement('li');
+    empty.textContent = 'No strikes yet.';
+    $('log').append(empty);
+  }
+  if (focusIndex !== undefined && status === 'playing') {
+    const buttons = [...grid.children];
+    const next = buttons.slice(focusIndex + 1).find(b => !b.disabled) || buttons.find(b => !b.disabled);
+    next?.focus();
+  }
+}
+
+function finishDay() {
+  completed.push(game);
+  updateWeather();
+  $('power').hidden = true;
+  $('result').hidden = false;
+  $('result-title').textContent = game.status === 'won' ? 'Chase won' : 'Chase lost';
+  $('result-copy').textContent = 'The hidden target was ' + game.target.map(i => coord(i, game.rules.size)).join(', ') + '.';
+  $('next').textContent = game.day === DAYS.length - 1 ? 'Finish campaign' : 'Continue to day ' + (game.day + 2);
+  $('result-title').focus();
+}
+
+function finishCampaign() {
+  const result = campaignResult(completed);
+  const records = readRecords();
+  const key = game.role + ':' + game.level;
+  const best = records[key];
+  if (!best || result.wins > best.wins || (result.wins === best.wins && result.attempts < best.attempts)) {
+    records[key] = result;
+    try {
+      localStorage.setItem(recordKey, JSON.stringify(records));
+    } catch { /* The campaign can still be played without local storage. */ }
+  }
+  $('result-title').textContent = result.wins >= 2 ? 'Campaign won' : 'Campaign complete';
+  $('result-copy').textContent = `${result.wins} of 3 days won · ${result.strikes} strikes · ${result.attempts} attempts.`;
+  $('next').hidden = true;
+  $('result-title').focus();
+}
+
+form.addEventListener('change', showRules);
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  completed = [];
+  startDay(0);
+});
+$('help').addEventListener('click', () => $('guide').showModal());
+$('show-records').addEventListener('click', () => $('logbook').showModal());
+$('chart').addEventListener('click', event => {
+  const i = [...event.currentTarget.children].indexOf(event.target);
+  if (!strike(game, i)) return;
+  const clue = game.clues.at(-1);
+  $('status').textContent = coord(i, game.rules.size) + ': ' + clue.text;
+  $('needle').classList.toggle('pointing', !clue.hit);
+  if (!clue.hit) {
+    const direction = hint(game, i).direction;
+    $('needle').style.transform = 'rotate(' + bearings.indexOf(direction) * 45 + 'deg)';
+  }
+  render(i);
+  if (game.status !== 'playing') finishDay();
+});
+$('chart').addEventListener('keydown', event => {
+  const buttons = [...$('chart').children];
+  const i = buttons.indexOf(document.activeElement);
+  if (i < 0) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -game.rules.size, ArrowDown: game.rules.size }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  for (let j = i + step; j >= 0 && j < buttons.length; j += step) {
+    if (!buttons[j].disabled) {
+      buttons[j].focus();
+      break;
+    }
+  }
+});
+$('ability').addEventListener('click', () => {
+  const clue = ability(game);
+  if (!clue) return;
+  $('ability-note').textContent = clue;
+  $('ability').disabled = true;
+});
+$('next').addEventListener('click', () => {
+  if (game.day < DAYS.length - 1) startDay(game.day + 1);
+  else finishCampaign();
+});
+$('restart').addEventListener('click', () => {
+  $('play').hidden = true;
+  $('setup').hidden = false;
+  showRecords();
+  form.querySelector('[name="side"]:checked').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
+
+// The looping wind is generated only when the player switches it on.
+soundButton.addEventListener('click', async () => {
+  soundButton.disabled = true;
+  try {
+    if (soundContext) {
+      await soundContext.close();
+      soundContext = soundSource = null;
+      soundButton.setAttribute('aria-pressed', 'false');
+      soundButton.title = 'Play sea ambience';
+      return;
+    }
+    soundContext = new (window.AudioContext || window.webkitAudioContext)();
+    const length = soundContext.sampleRate * 3;
+    const buffer = soundContext.createBuffer(1, length, soundContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < length; i++) {
+      last = (last + .02 * (Math.random() * 2 - 1)) / 1.02;
+      data[i] = last * 3;
+    }
+    soundSource = soundContext.createBufferSource();
+    soundSource.buffer = buffer;
+    soundSource.loop = true;
+    const filter = soundContext.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 400;
+    const gain = soundContext.createGain();
+    gain.gain.value = .18;
+    soundSource.connect(filter).connect(gain).connect(soundContext.destination);
+    await soundContext.resume();
+    soundSource.start();
+    soundButton.setAttribute('aria-pressed', 'true');
+    soundButton.title = 'Stop sea ambience';
+  } catch {
+    if (soundContext) await soundContext.close().catch(() => {});
+    soundContext = soundSource = null;
+    soundButton.title = soundButton.textContent = 'Ambience unavailable';
+    soundButton.setAttribute('aria-label', soundButton.title);
+    soundButton.setAttribute('aria-pressed', 'false');
+  } finally {
+    soundButton.disabled = false;
+  }
+});
+
+showRules();
 showRecords();
