@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1d2420">
   <title>The Three-Day Chase | The White Whale versus Old Thunder</title>
-  <link rel="stylesheet" href="campaign.css">
+  <link rel="stylesheet" href="campaign.css?v=2">
   <script type="module" src="campaign.js"></script>
+  <link rel="stylesheet" href="site-nav.css">
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -20,8 +21,11 @@
   </svg>
 
   <header class="masthead">
-    <a class="back" href="index.html" aria-label="Original chase" title="Return to the original chase"><svg aria-hidden="true"><use href="#arrow"/></svg><span>Original chase</span></a>
-    <span class="book-title">The White Whale <em>versus</em> Old Thunder</span>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Original chase</a>
+      <a href="campaign.html" aria-current="page">Three-day chase</a>
+      <a href="life-literacy.html">Life Literacy</a>
+    </nav>
     <button id="sound" type="button" aria-pressed="false" aria-label="Sea ambience" title="Play sea ambience">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M2 9h4l6-5v16l-6-5H2Z"/>

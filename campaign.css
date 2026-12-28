@@ -72,10 +72,12 @@ button:disabled { cursor: default; }
   color: #ebdec4;
   font-size: .94rem;
 }
-.masthead { padding: 0 1rem .5rem; }
-.book-title { font-variant: small-caps; font-size: 1.14rem; letter-spacing: .07em; }
-.book-title em { font-variant: normal; font-size: .84em; letter-spacing: 0; }
-.back svg { transform: rotate(180deg); }
+.masthead { padding-bottom: .5rem; }
+.masthead .site-nav { padding: 0; background: transparent; }
+@media (max-width: 42rem) {
+  #sound span { display: none; }
+  .masthead .site-nav { flex: 1; }
+}
 #sound[aria-pressed="false"] .waves, #sound[aria-pressed="true"] .mute { display: none; }
 #sound[aria-pressed="true"] { color: #ffda95; }
 footer { justify-content: center; gap: .5rem; flex-wrap: wrap; font-size: .85rem; padding-top: .55rem; }
@@ -410,15 +412,14 @@ dialog li + li { margin-top: .65rem; }
 @media (max-width: 50.99rem) {
   :root { --book-width: min(100%, 32rem); }
   body { padding: .25rem .4rem; }
-  .masthead { padding: 0 5% .25rem; font-size: .89rem; }
-  .book-title { display: none; }
+  .masthead { padding: 0 0 .25rem; font-size: .89rem; }
   #setup { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
   .leaf { padding: 2.1rem 8% 2.9rem; }
   .running-head { font-size: .71rem; padding-bottom: .5rem; }
   h1 { display: block; margin: .45em auto .55em; font-size: clamp(1.7rem, 8.6vw, 2.55rem); }
   h1 em { display: inline; }
   h1 em::before, h1 em::after { display: none; }
-  figure img { width: min(95%, 32svh); min-width: 12rem; }
+  figure img { width: min(95%, 32svh); min-width: min(12rem, 95%); }
   figcaption { margin-top: .9rem; }
   figcaption cite { font-size: .78rem; margin-top: .2rem; }
   .choices .running-head { display: none; }

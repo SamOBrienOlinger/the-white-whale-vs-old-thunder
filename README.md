@@ -23,6 +23,10 @@ A literary coordinate game inspired by the final chase in Moby-Dick. Choose Moby
 
 Open `campaign.html` from the title screen for four difficulty settings, role-specific clues, weather, revealed targets, an optional synthetic ambience toggle, and local personal bests. Classic chase retains its original rules and now reveals the target in its result dialog. Campaign victory means winning at least two of three encounters. Difficulty settings are experimental.
 
+## Life Literacy
+
+The [Life Literacy companion](life-literacy.html) connects the novel with the history and economics of whaling, crew and family life, sperm whale biology, communication and marine ecology. Each chapter links to its sources. The pay calculator uses historical fractions with hypothetical proceeds. The listening exercise uses synthetic clicks and a visual representation of each rhythm. No microphone or external service is needed.
+
 ## Using the project
 
 1. Choose Moby Dick or Captain Ahab, then select **Begin the Chase**.
