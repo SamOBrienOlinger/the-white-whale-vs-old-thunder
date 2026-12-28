@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151917">
+  <meta name="description" content="An illustrated companion to Moby-Dick. Explore the history, wages and communities of whaling, then follow sperm whales into the deep and listen to the rhythms of their clicks.">
+  <title>Life Literacy | The White Whale versus Old Thunder</title>
+  <link rel="stylesheet" href="site-nav.css">
+  <link rel="stylesheet" href="life-literacy.css">
+  <script type="module" src="life-literacy.js"></script>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Original chase</a>
+    <a href="campaign.html">Three-day chase</a>
+    <a href="life-literacy.html" aria-current="page">Life Literacy</a>
+  </nav>
+
+  <main>
+    <div class="spread opening">
+      <header class="leaf title-page">
+        <p class="running">The White Whale <i>versus</i> Old Thunder</p>
+        <h1>Life <em>Literacy</em></h1>
+        <p class="subtitle">A reader’s companion to <cite>Moby-Dick</cite></p>
+        <figure>
+          <img src="assets/images/literacy-whales.webp" width="1536" height="1024" fetchpriority="high" alt="A sperm whale and calf swim together under shafts of sunlight.">
+          <figcaption>The sperm whale &nbsp;·&nbsp; <i>Physeter macrocephalus</i></figcaption>
+        </figure>
+        <blockquote>
+          <p>“But if I know not even the tail of this whale, how understand his head?”</p>
+          <cite>Herman Melville, <a href="https://en.wikisource.org/wiki/Moby-Dick_(1851)_US_edition/Chapter_86">Chapter LXXXVI, The Tail</a></cite>
+        </blockquote>
+      </header>
+
+      <nav class="leaf contents" id="contents" tabindex="-1" aria-label="Chapters">
+        <p class="running">Table of contents</p>
+        <h2>Beyond the chase</h2>
+        <p>What could a sailor earn from a whale? What can a scientist learn from five clicks? Follow the story from a ship’s ledger to the waters off Dominica.</p>
+        <ol>
+          <li><a href="#history"><span>I</span><strong>A history of whaling</strong><small>From shore stations to factory ships</small></a></li>
+          <li><a href="#economics"><span>II</span><strong>A sailor’s share</strong><small>Oil, money and an 1858 wage agreement</small></a></li>
+          <li><a href="#society"><span>III</span><strong>Lives bound to the sea</strong><small>The crew, their families and the ports</small></a></li>
+          <li><a href="#biology"><span>IV</span><strong>On a single breath</strong><small>How sperm whales hunt in darkness</small></a></li>
+          <li><a href="#communication"><span>V</span><strong>Five clicks off Dominica</strong><small>Listen for the rhythms of a whale clan</small></a></li>
+          <li><a href="#ecology"><span>VI</span><strong>The living ocean</strong><small>From a squid in the deep to life in sunlight</small></a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <div class="spread">
+      <section class="leaf" id="history" tabindex="-1" aria-labelledby="history-title">
+        <p class="running">I &nbsp;·&nbsp; Whaling history</p>
+        <h2 id="history-title">A history of whaling</h2>
+        <figure>
+          <img src="assets/images/literacy-harbour.webp" loading="lazy" width="1536" height="1024" alt="Workers roll wooden casks along a wharf beside a three-masted ship.">
+          <figcaption>New Bedford, c. 1850 &nbsp;·&nbsp; An imagined view</figcaption>
+        </figure>
+        <p>On the Pacific coast of North America, the Makah describe a tradition of prayer and preparation before the hunt. Whales figure in their songs, dances and basketry.</p>
+        <p>By the 1540s, Basque crews were crossing the Atlantic to Labrador. At Red Bay they heated blubber in large pots and shipped the oil to Europe. In the 1700s, Nantucket crews pursued sperm whales farther offshore. Furnaces on deck let them process blubber at sea.</p>
+        <p>In the twentieth century, mechanised harpoons and floating factories drove catches up and depleted whale populations. In 1982, the International Whaling Commission voted to pause commercial whaling from the 1985–86 season. It treats Indigenous subsistence whaling separately.</p>
+        <details>
+          <summary>Read the historical sources</summary>
+          <ul>
+            <li><a href="https://makah.com/makah-tribal-info/whaling/">Makah Tribe · Whaling and Makah culture</a></li>
+            <li><a href="https://parks.canada.ca/culture/spm-whs/sites-canada/sec02q">Parks Canada · Red Bay Basque Whaling Station</a></li>
+            <li><a href="https://www.whalingmuseum.org/research/research-resources/whaling-history/yankee-whaling/">New Bedford Whaling Museum · Yankee Whaling</a></li>
+            <li>International Whaling Commission · <a href="https://iwc.int/management-and-conservation/cetaceans-and-extinction">Industrial whaling</a>, <a href="https://iwc.int/management-and-conservation/whaling/commercial">the moratorium</a> and <a href="https://iwc.int/management-and-conservation/whaling">types of whaling</a></li>
+          </ul>
+        </details>
+        <a class="return" href="#contents">↑ &nbsp; Contents</a>
+      </section>
+
+      <section class="leaf" id="economics" tabindex="-1" aria-labelledby="economics-title">
+        <p class="running">II &nbsp;·&nbsp; Economics</p>
+        <h2 id="economics-title">A sailor’s share</h2>
+        <p>Sperm oil lit lamps and lubricated machinery. Candle makers prized spermaceti, a waxy substance from the whale’s head. A sailor’s pay depended on what that cargo fetched.</p>
+        <p>In Chapter XVI, Ishmael signs for a <em>lay</em> of one three-hundredth. A lay was a share of the voyage’s proceeds. Compare three real rates from the <i>Tenedos</i>, recorded in a contract written in English and Hawaiian at Lahaina in 1858.</p>
+        <div class="ledger" id="ledger">
+          <label for="proceeds">Example proceeds <output id="total" for="proceeds">$21,000</output></label>
+          <input type="range" min="0" max="60000" step="1000" value="21000" id="proceeds" disabled>
+          <table>
+            <caption>Illustrative pay before deductions</caption>
+            <thead><tr><th scope="col">Position</th><th scope="col">Lay</th><th scope="col">Share</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Fourth mate</th><td>1/30</td><td><output for="proceeds" data-divisor="30">$700.00</output></td></tr>
+              <tr><th scope="row">Boatsteerer</th><td>1/70</td><td><output for="proceeds" data-divisor="70">$300.00</output></td></tr>
+              <tr><th scope="row">Sailor</th><td>1/130</td><td><output for="proceeds" data-divisor="130">$161.54</output></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>How much reached home? Advances and purchases aboard ship came out of a sailor’s share. In the actual contract, John Adams received a $35 advance. His final entry reads <q>in debt</q>.</p>
+        <details>
+          <summary>Inspect the contract and the novel</summary>
+          <ul>
+            <li><a href="https://educators.mysticseaport.org/documents/tenedos_hawaii_shipping_articles/">Mystic Seaport Museum · Tenedos shipping articles, 1858</a></li>
+            <li><a href="https://www.whalingmuseum.org/research/research-resources/whaling-history/life-aboard/">New Bedford Whaling Museum · Life Aboard</a></li>
+            <li><a href="https://en.wikisource.org/wiki/Moby-Dick_(1851)_US_edition/Chapter_16">Melville · Chapter XVI, The Ship</a></li>
+          </ul>
+        </details>
+        <a class="return" href="#contents">↑ &nbsp; Contents</a>
+      </section>
+    </div>
+
+    <div class="spread">
+      <section class="leaf" id="society" tabindex="-1" aria-labelledby="society-title">
+        <p class="running">III &nbsp;·&nbsp; Social history</p>
+        <h2 id="society-title">Lives bound to the sea</h2>
+        <p>Melville gives the <i>Pequod</i> a crew from around the world. What does an actual crew list tell us about the people who worked side by side?</p>
+        <h3>One ship, twenty-six men</h3>
+        <p>In June 1898 the <i>Platina</i> left New Bedford for the South Atlantic. Five crewmen were Wampanoag from Martha’s Vineyard. Eighteen came from the Azores and Cape Verde. The voyage lasted nearly three years. The crew processed about 3,000 barrels of sperm oil.</p>
+        <p>William Lang, a young Wampanoag sailor, died on that voyage. The ship’s books record his earnings and the sale of his belongings. Once advances, interest and supplies had been deducted, his twin brother Joseph received just three dollars.</p>
+        <h3>Trade across the Pacific</h3>
+        <p>In Aotearoa New Zealand, Māori communities supplied visiting crews with potatoes and pork. Whalers brought goods including muskets and alcohol. Some married into Māori families. Māori men also worked the boats, making up an estimated two in five shore whalers.</p>
+        <p class="question">A ledger tells us what Joseph received. What would we need to know about William’s life that the ledger leaves out?</p>
+        <details>
+          <summary>Explore the crew records</summary>
+          <ul>
+            <li><a href="https://home.nps.gov/nebe/learn/historyculture/upload/NEBE_Ethnographic_1825-1925_FY22_508.pdf#page=140">US National Park Service · New Bedford Communities of Whaling, pp. 124–125 (PDF)</a></li>
+            <li><a href="https://teara.govt.nz/en/whaling/page-4">Te Ara · Māori and whaling</a></li>
+          </ul>
+        </details>
+        <a class="return" href="#contents">↑ &nbsp; Contents</a>
+      </section>
+
+      <section class="leaf" id="biology" tabindex="-1" aria-labelledby="biology-title">
+        <p class="running">IV &nbsp;·&nbsp; Sperm whale biology</p>
+        <h2 id="biology-title">On a single breath</h2>
+        <p>The largest toothed whale is a mammal. It breathes air through a single blowhole set to the left on its head. Its calf drinks milk for years. Yet much of its food, including squid and fish, lives far below the sunlit surface.</p>
+        <figure class="specimen">
+          <img src="assets/images/literacy-squid.webp" loading="lazy" width="1536" height="1024" alt="A squid with long feeding tentacles swimming through open water.">
+          <figcaption>Squid &nbsp;·&nbsp; Prey in the deep sea</figcaption>
+        </figure>
+        <p>In the dark, a hunting whale sends out clicks and listens to the echoes. This is <em>echolocation</em>. The clicks can speed into a buzz as the whale closes in on prey.</p>
+        <dl class="observations">
+          <div><dt>Underwater</dt><dd>45 min</dd></div>
+          <div><dt>At the surface</dt><dd>9 min</dd></div>
+          <div><dt>Buzzes per dive</dt><dd>18</dd></div>
+        </dl>
+        <p>These are averages from a study of 37 tagged whales. Across three regions, average maximum dive depths ranged from 644 to 985 metres. Researchers counted each buzz as a likely attempt to catch prey. How many squid did the whale actually swallow? Sound alone couldn’t tell them.</p>
+        <details>
+          <summary>Examine the dive study</summary>
+          <ul>
+            <li><a href="https://www.fisheries.noaa.gov/species/sperm-whale">NOAA Fisheries · Sperm whale biology</a></li>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/16689963/">Watwood and colleagues, 2006 · Deep-diving foraging behaviour</a></li>
+          </ul>
+        </details>
+        <a class="return" href="#contents">↑ &nbsp; Contents</a>
+      </section>
+    </div>
+
+    <div class="spread">
+      <section class="leaf" id="communication" tabindex="-1" aria-labelledby="sound-title">
+        <p class="running">V &nbsp;·&nbsp; Communication</p>
+        <h2 id="sound-title">Five clicks off Dominica</h2>
+        <p>Female sperm whales and their young live in social units. They exchange short groups of clicks called <em>codas</em>. Units that share a repertoire of rhythms form a vocal clan.</p>
+        <p>Off Dominica, researchers identified two clans sharing the same waters. One often made a distinctive five-click pattern. The other favoured more even spacing. Can you hear the difference?</p>
+        <div class="listening">
+          <p id="demo-note">Each example uses five synthetic clicks to illustrate the rhythm. The timing is simplified.</p>
+          <div class="pattern">
+            <button type="button" aria-label="Play one, one, three" disabled>1 + 1 + 3</button>
+            <span class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="pattern">
+            <button type="button" aria-label="Play five evenly spaced clicks" disabled>Even spacing</button>
+            <span class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <p>In the first pattern the last three clicks come close together. In the second, the gaps are equal.</p>
+        </div>
+        <p>A 2024 study found that whales could stretch the timing of a coda, match another whale’s changes and sometimes add a final click. What a listener understands from these variations is still an open question.</p>
+        <h3>A calf’s first moments</h3>
+        <p>In July 2023 off Dominica, several whales lifted a newborn to the surface together. In a study published in 2026, researchers matched sound recordings to footage of the birth. They heard a change in coda style as the birth began. Could the same pattern occur at another birth?</p>
+        <details>
+          <summary>Read the acoustic research</summary>
+          <ul>
+            <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4929901/">Gero and colleagues, 2016 · Vocal clans in the eastern Caribbean</a></li>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/38714699/">Sharma and colleagues, 2024 · The structure of sperm whale vocalisations</a></li>
+            <li><a href="https://doi.org/10.1038/s41598-025-27438-3">Aluma and colleagues, 2026 · A collaborative sperm whale birth</a></li>
+          </ul>
+        </details>
+        <a class="return" href="#contents">↑ &nbsp; Contents</a>
+      </section>
+
+      <section class="leaf" id="ecology" tabindex="-1" aria-labelledby="ecology-title">
+        <p class="running">VI &nbsp;·&nbsp; Marine ecology</p>
+        <h2 id="ecology-title">The living ocean</h2>
+        <p>Imagine tracking a speck of iron through the sea. A sperm whale eats a squid hundreds of metres down. Later it releases waste near the surface. Some of the iron in that meal has travelled from darkness into sunlight.</p>
+        <h3>From deep water to plankton</h3>
+        <p>In parts of the Southern Ocean, a shortage of iron limits the growth of microscopic algae called phytoplankton. As they grow, these organisms take up carbon dioxide. When they die or get eaten, some of the carbon sinks into deeper water.</p>
+        <p>In 2010 a research team estimated that sperm whales could return about 50 tonnes of iron each year to the sunlit layer of the Southern Ocean. Their model used estimates of whale numbers, diet and digestion. Measuring how much iron the plankton use, and how much carbon stays at depth, is harder.</p>
+        <h3>The risk at the surface</h3>
+        <p>A whale needs time to breathe between dives. Those minutes at the surface leave it vulnerable to ship strikes. Fishing gear can entangle it, and underwater noise can interfere with the sounds it relies on.</p>
+        <p class="question">If you could listen from the deck of the <i>Pequod</i> today, whose sounds would you hear?</p>
+        <details>
+          <summary>Follow the evidence</summary>
+          <ul>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/20554546/">Lavery and colleagues, 2010 · Iron and carbon in the Southern Ocean</a></li>
+            <li><a href="https://www.fisheries.noaa.gov/species/sperm-whale">NOAA Fisheries · Threats and conservation</a></li>
+          </ul>
+        </details>
+        <a class="return" href="#contents">↑ &nbsp; Contents</a>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026</span>
+    <a href="https://samobrienolinger.github.io/SamOBrienOlinger/">Social Fabric Software</a>
+    <a href="privacy.html">Privacy</a>
+  </footer>
+</body>
+</html>
