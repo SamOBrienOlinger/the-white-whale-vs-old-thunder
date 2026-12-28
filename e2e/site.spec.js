@@ -71,6 +71,12 @@ test('the integrated landing screen is responsive on a mobile viewport', async (
   await expect(stage).toBeVisible();
   const stageBox = await stage.boundingBox();
   expect(stageBox.width).toBeLessThanOrEqual(390);
+  // Avoid a coloured seam beside the illustration in mobile WebKit.
+  const print = page.locator('.landing-page-text');
+  await expect(print).toBeVisible();
+  await expect(print).toHaveCSS('filter', 'none');
+  await expect(print).toHaveCSS('mask-image', 'none');
+
   // The book leaf scrolls naturally so its illustration and text stay readable.
   const artwork = await page.locator('.landing-artwork img').boundingBox();
   const panel = await page.locator('.landing-controls').boundingBox();
