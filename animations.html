@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d2420">
+  <title>Scenes from the Chase | The White Whale versus Old Thunder</title>
+  <link rel="stylesheet" href="campaign.css">
+  <style>
+    main { max-width: 53rem; }
+    .leaf { padding: clamp(2.4rem, 7vw, 3.4rem) 9%; }
+    h1 { font-size: clamp(1.7rem, 5vw, 3rem); margin: .38em 0; }
+    canvas { display: block; width: 100%; height: auto; margin: auto;
+      outline: 3px double #6c5236; outline-offset: 3px; }
+    .caption { display: flex; align-items: center; justify-content: space-between;
+      margin: .7rem auto .5rem; gap: .6rem; color: var(--brown); }
+    #caption { text-align: left; font-style: italic; }
+    #control { text-decoration: underline; font-variant: small-caps; white-space: nowrap; padding-inline: .5em; }
+    .scenes, nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+    .scenes { border-block: 1px solid var(--rule); padding: 1rem 0; }
+    legend { margin-bottom: .45rem; font-size: clamp(1.1rem, 4vw, 1.65rem); }
+    fieldset div { display: flex; gap: .3rem; }
+    fieldset button { flex: 1; background: #fff5d54d; border: 1px solid #826749; }
+    [aria-pressed=true], fieldset button:hover { color: #fff4db; background: #24444a; }
+    nav { margin-top: 1rem; }
+    nav .primary { font-size: clamp(1rem, 2.4vw, 1.25rem); letter-spacing: .025em; min-height: 3.1rem; }
+    @media (max-width: 38rem) {
+      fieldset div { flex-direction: column; }
+      .running-head { letter-spacing: .1em; }
+      .caption { font-size: .92rem; }
+      #control { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="leaf">
+    <p class="running-head">The White Whale versus Old Thunder</p>
+    <h1>Scenes from the Chase</h1>
+    <canvas width="960" height="360" aria-hidden="true"></canvas>
+    <div class="caption">
+      <p id="caption" role="status">The Pequod sails in pursuit of the White Whale.</p>
+      <button id="control" type="button">Play all</button>
+    </div>
+    <div class="scenes">
+      <fieldset>
+        <legend>Moby Dick</legend>
+        <div>
+          <button data-role="moby" data-shot="miss">Miss</button>
+          <button data-role="moby" data-shot="hit">Hit</button>
+          <button data-role="moby" data-shot="win">Sinking</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Captain Ahab</legend>
+        <div>
+          <button data-role="ahab" data-shot="miss">Miss</button>
+          <button data-role="ahab" data-shot="hit">Hit</button>
+          <button data-role="ahab" data-shot="win">Final dive</button>
+        </div>
+      </fieldset>
+    </div>
+    <nav aria-label="Play the game">
+      <a class="primary" href="index.html">Classic Chase</a>
+      <a class="primary" href="campaign.html">Three-Day Campaign</a>
+    </nav>
+  </main>
+  <script type="module">
+    import { paintScene, planStrike } from './chase-scenes.js';
+
+    const c = document.querySelector('canvas').getContext('2d');
+    c.scale(2, 2);
+    const buttons = [...document.querySelectorAll('[data-shot]')];
+    const control = document.querySelector('#control');
+    const caption = document.querySelector('#caption');
+    const titles = {
+      wake: 'A swirl of foam marks the whale’s passage.',
+      ram: 'Moby Dick splinters the hull.',
+      sink: 'The Pequod breaks apart and sinks.',
+      'harpoon-miss': 'The harpoon lands in open water.',
+      'harpoon-hit': 'The White Whale thrashes and dives.',
+      dive: 'Moby Dick disappears beneath the waves.'
+    };
+    let frame;
+    function play(index, all) {
+      cancelAnimationFrame(frame);
+      const { role, shot } = buttons[index].dataset;
+      const hit = shot !== 'miss';
+      const status = shot === 'win' ? 'won' : 'playing';
+      const [{ action, duration }] = planStrike({ role, hit, status });
+      const day = index % 3;
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+      caption.textContent = titles[action];
+      control.textContent = 'Stop';
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.max(0, (now - start) / 1000);
+        paintScene(c, { role, day, action, damage: day * .5, t, time: now / 1000 });
+        if (t < duration) frame = requestAnimationFrame(tick);
+        else if (all && index + 1 < buttons.length) play(index + 1, true);
+        else {
+          stop();
+          if (all) {
+            paintScene(c, {});
+            caption.textContent = 'Choose a scene to watch it again.';
+            buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+          }
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = null;
+      control.textContent = 'Play all';
+    }
+    buttons.forEach((button, index) => button.addEventListener('click', () => play(index, false)));
+    control.addEventListener('click', () => frame ? stop() : play(0, true));
+    paintScene(c, {});
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play(0, true);
+  </script>
+</body>
+</html>

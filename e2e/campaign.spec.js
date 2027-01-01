@@ -22,9 +22,11 @@ test('campaign is discoverable, supports keyboard and reveals all three targets'
     await expect(page.locator('.voyage li').nth(day)).toHaveAttribute('aria-current', 'step');
     await page.locator('#ability').click();
     await expect(page.locator('#ability')).toBeDisabled();
-    for (let i = 0; i < 5; i++) {
-      if (await page.locator('#result').isVisible()) break;
-      await page.locator('#chart button:enabled').first().click();
+    // The grid locks as soon as the day ends, before the closing scene finishes.
+    const available = page.locator('#chart button:enabled');
+    for (let i = 0; i < 4; i++) {
+      if (await available.count() === 0) break;
+      await available.first().click();
     }
     await expect(page.locator('#result')).toBeVisible();
     await expect(page.locator('#chart [data-target]')).toHaveCount(5);

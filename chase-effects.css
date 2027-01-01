@@ -1,0 +1,96 @@
+.chase-stage { min-width: 0; }
+.chase-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  margin: 0 auto .65rem;
+  background: #35565a;
+  border: 1px solid #392819;
+  outline: 1px solid #836139;
+  outline-offset: 2px;
+}
+.game-shell .chase-window { max-width: 600px; margin-bottom: 1.2rem; }
+.chase-window canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  box-shadow: 0 3px 8px #23160630;
+}
+.chase-window canvas.floating {
+  position: fixed;
+  inset: var(--shot-top) auto auto var(--shot-left);
+  z-index: 20;
+  width: var(--shot-width);
+  height: auto;
+  outline: 3px double #f5dfb9;
+  box-shadow: 0 0 0 5px #34291e, 0 8px 18px #24170955;
+}
+.chase-window button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.chase-window button::before, .chase-window button::after {
+  content: "";
+  grid-area: 1/1;
+}
+.chase-window button::before {
+  width: 27px;
+  height: 27px;
+  border: 1px solid #ffe6b0;
+  border-radius: 50%;
+  background: #192a28d9;
+}
+.chase-window button::after {
+  box-sizing: content-box;
+  width: 4px;
+  height: 11px;
+  border-inline: 3px solid #fff4d9;
+}
+.chase-window button.paused::after {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border: 6px solid transparent;
+  border-left: 10px solid #fff4d9;
+  border-right: 0;
+}
+.chase-window button:is(:hover, :focus-visible)::before { background: #722e23; }
+.chase-window [hidden], .chase-window[hidden] { display: none; }
+
+/* Clip the spray at the edge of the chart instead of extending its scroll area. */
+#chart, #board { overflow: clip; }
+:is(#chart, #board) button:has(.square-spray) { z-index: 4; }
+.square-spray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 138px;
+  max-width: none;
+  height: 138px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#chart button[data-hit], #board .hit {
+  background-image:
+    linear-gradient(51deg, transparent 10%, #ddae6a 11% 13%, #391812 14% 16%, transparent 17%),
+    linear-gradient(228deg, transparent 9%, #381412 10% 12%, #ddae6a 13% 14%, transparent 15%);
+}
+#chart button[data-miss], #board .miss {
+  background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 6px, #b3dee02e 7px, transparent 8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .square-spray, .chase-window button { display: none; }
+}

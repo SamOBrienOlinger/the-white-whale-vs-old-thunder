@@ -1,6 +1,9 @@
 import { ROLE_COPY } from './role-copy.js';
 import { DIFFICULTIES, DAYS, newChase, coord, strike, hint, ability, campaignResult } from './campaign-core.js';
 
+import { createChaseEffects } from './chase-effects.js';
+
+const effects = createChaseEffects(document.querySelector('.chase-stage'));
 const $ = id => document.getElementById(id);
 const form = $('start');
 const soundButton = $('sound');
@@ -52,6 +55,7 @@ function startDay(day) {
   game = newChase(level.value, side.value, day);
   $('setup').hidden = true;
   $('play').hidden = false;
+  effects.start(game.role, day);
   $('result').hidden = true;
   $('power').hidden = false;
   $('next').hidden = false;
@@ -84,7 +88,7 @@ function updateChartHint() {
 }
 new ResizeObserver(updateChartHint).observe(chartFrame);
 
-function render(focusIndex) {
+function render({ focusIndex, revealTarget = false, keyboard = false } = {}) {
   const { rules, hits, attempts, target, status, clues } = game;
   const remaining = rules.attempts - attempts.length;
   $('stats').textContent = `${hits.length}/${rules.hits} strikes · ${remaining} ${remaining === 1 ? 'chance' : 'chances'} left`;
@@ -96,7 +100,7 @@ function render(focusIndex) {
     const btn = document.createElement('button');
     const hit = hits.includes(i);
     const tried = attempts.includes(i);
-    const revealed = status !== 'playing' && target.includes(i);
+    const revealed = revealTarget && target.includes(i);
     btn.textContent = coord(i, rules.size);
     btn.disabled = tried || status !== 'playing';
     if (hit) btn.dataset.hit = '';
@@ -119,17 +123,24 @@ function render(focusIndex) {
   if (focusIndex !== undefined && status === 'playing') {
     const buttons = [...grid.children];
     const next = buttons.slice(focusIndex + 1).find(b => !b.disabled) || buttons.find(b => !b.disabled);
-    next?.focus();
+    // Keep an edge tap in view on a horizontally scrolled Legendary chart.
+    next?.focus({ preventScroll: !keyboard });
   }
 }
 
 function finishDay() {
+  render({ revealTarget: true });
   completed.push(game);
   updateWeather();
   $('power').hidden = true;
   $('result').hidden = false;
   $('result-title').textContent = game.status === 'won' ? 'Chase won' : 'Chase lost';
   $('result-copy').textContent = 'The hidden target was ' + game.target.map(i => coord(i, game.rules.size)).join(', ') + '.';
+  if (game.day === DAYS.length - 1) {
+    const { wins } = campaignResult(completed);
+    const whaleWins = (game.role === 'moby') === (wins >= 2);
+    $('result-copy').textContent += ' ' + (whaleWins ? 'Moby Dick' : 'Captain Ahab') + ' wins the campaign.';
+  }
   $('next').textContent = game.day === DAYS.length - 1 ? 'Finish campaign' : 'Continue to day ' + (game.day + 2);
   $('result-title').focus();
 }
@@ -169,8 +180,15 @@ $('chart').addEventListener('click', event => {
     const direction = hint(game, i).direction;
     $('needle').style.transform = 'rotate(' + bearings.indexOf(direction) * 45 + 'deg)';
   }
-  render(i);
-  if (game.status !== 'playing') finishDay();
+  render({ focusIndex: i, keyboard: event.detail === 0 });
+  const finished = game.status !== 'playing';
+  effects.play($('chart').children[i], {
+    hit: clue.hit,
+    status: game.status,
+    day: game.day,
+    damage: game.hits.length / game.rules.hits,
+    campaignWon: finished && campaignResult([...completed, game]).wins >= 2
+  }, finished ? finishDay : null);
 });
 $('chart').addEventListener('keydown', event => {
   const buttons = [...$('chart').children];
@@ -197,6 +215,7 @@ $('next').addEventListener('click', () => {
   else finishCampaign();
 });
 $('restart').addEventListener('click', () => {
+  effects.stop();
   $('play').hidden = true;
   $('setup').hidden = false;
   showRecords();
