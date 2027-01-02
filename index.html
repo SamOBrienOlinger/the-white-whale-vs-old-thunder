@@ -87,8 +87,10 @@
       <p class="board-scroll-hint" id="board-scroll-hint" hidden><span aria-hidden="true">↔</span> Swipe or scroll the chart sideways to reach every coordinate.</p>
       <div class="chase-stage">
         <div class="chase-window">
-          <canvas width="960" height="360" aria-hidden="true"></canvas>
-          <button type="button" aria-label="Pause sea animations"></button>
+          <div class="chase-view">
+            <canvas width="960" height="360" aria-hidden="true"></canvas>
+            <button type="button" aria-label="Pause sea animations"></button>
+          </div>
         </div>
         <figure class="board-wrap" tabindex="0" role="group" aria-label="Sea chart. Scroll horizontally if needed to reach every coordinate."><figcaption class="chart-caption"><span>The voyage of the <em>Pequod</em></span><span>Choose one square</span></figcaption><div class="coordinate-board" id="board" aria-label="Search grid" aria-describedby="board-instruction board-keyboard-help"></div></figure>
       </div>

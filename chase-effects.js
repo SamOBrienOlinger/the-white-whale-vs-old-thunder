@@ -4,8 +4,8 @@ import { paintScene, paintImpact, planStrike } from './chase-scenes.js';
 // Replacing a shot or leaving the board discards the old callback as well.
 export function createChaseEffects(stage) {
   const frame = stage.querySelector('.chase-window');
-  const picture = frame.querySelector('canvas');
-  const c = picture.getContext('2d');
+  const picture = frame.querySelector('.chase-view');
+  const c = picture.querySelector('canvas').getContext('2d');
   const toggle = frame.querySelector('button');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const burst = document.createElement('canvas');
@@ -145,7 +145,19 @@ export function createChaseEffects(stage) {
     visible = entry.isIntersecting;
     schedule();
   }).observe(frame);
-  document.addEventListener('visibilitychange', schedule);
+  // Time spent in another tab or app must not consume the closing scene.
+  document.addEventListener('visibilitychange', () => {
+    if (shot) {
+      const now = performance.now();
+      if (document.hidden) shot.hiddenAt = now;
+      else if (shot.hiddenAt != null) {
+        shot.start += now - shot.hiddenAt;
+        delete shot.hiddenAt;
+        positionPicture();
+      }
+    }
+    schedule();
+  });
   window.addEventListener('resize', positionPicture, { passive: true });
   window.addEventListener('scroll', positionPicture, { passive: true });
   reduced.addEventListener('change', updateMotion);

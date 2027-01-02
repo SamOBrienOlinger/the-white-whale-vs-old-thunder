@@ -130,3 +130,43 @@ test('a touch on the last column keeps the impact in view on a narrow chart', as
   await expect(page.getByRole('button', { name: 'I9, miss' })).toBeInViewport({ ratio: .9 });
   await expect(page.locator('.chase-window canvas')).toBeInViewport({ ratio: .85 });
 });
+
+test('a floating animation protects the chart from taps and keeps pause available', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.clock.install();
+  await classic(page, 'moby');
+  await page.locator('[data-coordinate="G7"]').evaluate(cell => cell.scrollIntoView({ block: 'center' }));
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+  await page.locator('[data-coordinate="G7"]').click();
+  const view = page.locator('.chase-view.floating');
+  await expect(view).toBeInViewport({ ratio: .95 });
+  await view.click();
+  await expect(page.locator('#attempt-count')).toHaveText('4');
+  await view.getByRole('button', { name: 'Pause sea animations' }).click();
+  await expect(page.locator('.chase-stage')).not.toHaveAttribute('data-action');
+  await expect(page.locator('#attempt-count')).toHaveText('4');
+  await expect(page.getByRole('button', { name: 'Play sea animations' })).toBeVisible();
+});
+
+test('time spent away from the tab does not skip the closing scene', async ({ page }) => {
+  await page.clock.install();
+  await classic(page, 'ahab');
+  await page.locator('[data-coordinate="A1"]').click();
+  await page.locator('[data-coordinate="A2"]').click();
+  const stage = page.locator('.chase-stage');
+  await expect(stage).toHaveAttribute('data-action', 'dive');
+
+  // Browsers disagree on whether a background tab counts as hidden in headless mode.
+  const visibility = hidden => page.evaluate(hidden => {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await visibility(true);
+  await page.clock.fastForward(10_000);
+  await visibility(false);
+  await page.clock.runFor(100);
+  await expect(stage).toHaveAttribute('data-action', 'dive');
+  await expect(page.locator('#result-dialog')).toBeHidden();
+  await page.clock.fastForward(4_000);
+  await expect(page.locator('#result-dialog')).toBeVisible();
+});
