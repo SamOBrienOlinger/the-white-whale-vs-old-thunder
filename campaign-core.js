@@ -1,3 +1,5 @@
+import { ROLE_COPY } from './role-copy.js';
+
 export const DIFFICULTIES = Object.freeze({
   novice: { size: 7, attempts: 7, hits: 2 },
   classic: { size: 7, attempts: 5, hits: 2 },
@@ -29,8 +31,13 @@ export function strike(game,i) {
   if(game.status!=='playing'||!Number.isInteger(i)||i<0||i>=game.rules.size**2||game.attempts.includes(i)) return false;
   const hit=game.target.includes(i); game.attempts.push(i);
   if(hit) game.hits.push(i);
-  const clue=hit?'Strike!':hint(game,i);
-  game.clues.push({i,hit,text:hit?'Strike!':clue.proximity+' · '+clue.direction});
+  const copy = ROLE_COPY[game.role];
+  let text = copy.hitDetail;
+  if (!hit) {
+    const { proximity, direction } = hint(game, i);
+    text = copy.missDetail + ' ' + copy.targetTitle + ' is ' + proximity + ' · ' + direction + '.';
+  }
+  game.clues.push({ i, hit, text });
   if(game.hits.length>=game.rules.hits)game.status='won';
   else if(game.attempts.length>=game.rules.attempts)game.status='lost';
   return true;

@@ -16,6 +16,7 @@ A literary coordinate game inspired by the final chase in Moby-Dick. Choose Moby
 - A Chase record for Moby Dick and Captain’s log for Ahab, recording each attempt and its clue.
 - Optional guided first-chase prompts to help new players learn the chart.
 - Clearer landing instructions, illustrated strike feedback and winner/loser result summaries.
+- [Preview the six illustrated scenes](animations.html) or watch them during either mode. The moving sea can be paused, and reduced motion skips the cutscenes.
 - A book-inspired title screen, with the original illustration on weathered paper, fine printed rules and an adjacent choice panel that stacks on phones.
 - Keyboard board navigation, accessible live status feedback, reduced-motion support and replay.
 

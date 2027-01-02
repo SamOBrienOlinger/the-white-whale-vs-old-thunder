@@ -1,6 +1,9 @@
 import { GRID_SIZE, MAX_ATTEMPTS, REQUIRED_HITS, ROWS, createGame, getSearchHint, strike } from "./game-engine.js?v=20261101-1";
-import { ROLE_COPY as roleCopy } from "./role-copy.js?v=20261101-1";
+import { ROLE_COPY as roleCopy } from "./role-copy.js";
 
+import { createChaseEffects } from "./chase-effects.js";
+
+const effects = createChaseEffects(document.querySelector(".chase-stage"));
 const board = document.querySelector("#board");
 const status = document.querySelector("#status");
 const prompt = document.querySelector("#prompt");
@@ -11,6 +14,7 @@ const damageLabel = document.querySelector("#damage-label");
 const ordersTitle = document.querySelector("#orders-title");
 const logTitle = document.querySelector("#log-title");
 const legendHitLabel = document.querySelector("#legend-hit-label");
+const legendMissLabel = document.querySelector("#legend-miss-label");
 const boardKeyboardHelp = document.querySelector("#board-keyboard-help");
 const hitCounter = document.querySelector(".hit-counter");
 const hitCount = document.querySelector("#hit-count");
@@ -44,7 +48,6 @@ const boardScrollHint = document.querySelector("#board-scroll-hint");
 
 let game = null;
 let guidedMode = false;
-let resultRevealTimer = null;
 let entityResetTimer = null;
 let impactTimer = null;
 
@@ -54,13 +57,13 @@ const bearingDegrees = Object.freeze({
 });
 
 function clearTransientFeedback() {
-  window.clearTimeout(resultRevealTimer);
+  effects.stop();
   window.clearTimeout(entityResetTimer);
   window.clearTimeout(impactTimer);
-  resultRevealTimer = null;
   entityResetTimer = null;
   impactTimer = null;
   sceneElement.classList.remove("impact-hit", "impact-miss");
+  delete sceneElement.dataset.player;
 }
 
 function updateScrollHint() {
@@ -91,10 +94,10 @@ function renderNavigationFeedback() {
     label.textContent = coordinate;
     const outcome = document.createElement("span");
     outcome.className = `log-result ${hit ? "hit" : "miss"}`;
-    outcome.textContent = hit ? "Hit" : "Miss";
+    outcome.textContent = hit ? copy.hitLabel : copy.missLabel;
     const detail = document.createElement("span");
     detail.className = "log-detail";
-    detail.textContent = hit ? copy.hitDetail : getSearchHint(game, coordinate).message;
+    detail.textContent = hit ? copy.hitDetail : `${copy.missDetail} ${getSearchHint(game, coordinate).message}`;
     entry.append(label, outcome, detail);
     attemptHistory.append(entry);
   }
@@ -148,6 +151,7 @@ function renderRoleLabels(copy = null) {
   damageLabel.textContent = copy?.damage ?? "Damage dealt";
   hitCounter.setAttribute("aria-label", copy?.damage ?? "Damage dealt");
   legendHitLabel.textContent = copy?.hitLabel ?? "Target struck";
+  legendMissLabel.textContent = copy?.missLabel ?? "Empty water";
   historyEmpty.textContent = copy
     ? `Your attempts and clues for finding ${copy.target} will appear here.`
     : "Your attempts and clues will appear here.";
@@ -205,11 +209,19 @@ function chooseCoordinate(cell, coordinate) {
   cell.classList.add(game.lastWasHit ? "hit" : "miss");
   cell.textContent = game.lastWasHit ? "Hit" : "Miss";
   cell.disabled = true;
-  cell.setAttribute("aria-label", `${coordinate}: ${game.lastWasHit ? `${activeCopy().targetShort} struck` : "empty water"}`);
+  cell.setAttribute("aria-label", `${coordinate}: ${game.lastWasHit ? activeCopy().hitDetail : activeCopy().missDetail}`);
   animateAttempt(game.lastWasHit);
   render();
+  const finished = game.status !== "playing";
+  if (finished) board.querySelectorAll("button").forEach(button => { button.disabled = true; });
+  effects.play(cell, {
+    coordinate,
+    hit: game.lastWasHit,
+    status: game.status,
+    damage: game.hits.length / REQUIRED_HITS
+  }, finished ? () => endGame(game.status === "won") : null);
 
-  if (game.status === "playing") {
+  if (!finished) {
     nextUsefulCell(cell)?.focus({ preventScroll: true });
   }
 }
@@ -255,7 +267,7 @@ function animateAttempt(hit) {
     sceneElement.classList.remove("impact-hit", "impact-miss");
   }, 700);
   if (game.role === "moby") {
-    whale.dataset.whaleState = "strike";
+    whale.dataset.whaleState = hit ? "strike" : "pass";
     if (hit) ship.dataset.shipState = game.status === "won" ? "sunk" : "damaged";
     entityResetTimer = window.setTimeout(() => {
       if (game?.status === "playing") {
@@ -288,7 +300,6 @@ function render() {
     prompt.textContent = copy.win.prompt;
     if (game.role === "moby") ship.dataset.shipState = "sunk";
     else whale.dataset.whaleState = "dead";
-    endGame(true);
     return;
   }
 
@@ -297,23 +308,21 @@ function render() {
     prompt.textContent = copy.loss.prompt;
     if (game.role === "moby") whale.dataset.whaleState = "dead";
     else ship.dataset.shipState = "sunk";
-    endGame(false);
     return;
   }
 
   if (game.lastWasHit) {
     const remaining = REQUIRED_HITS - game.hits.length;
-    status.textContent = `${copy.hitLabel}. ${remaining} more ${remaining === 1 ? copy.hitSingular : copy.hitPlural} needed.`;
+    status.textContent = `${game.lastAttempt} · ${copy.hitLabel}. ${remaining} more ${remaining === 1 ? copy.hitSingular : copy.hitPlural} needed.`;
     prompt.textContent = copy.hitPrompts[game.hits.length - 1];
   } else if (game.lastAttempt) {
     const hint = getSearchHint(game, game.lastAttempt);
-    status.textContent = `${game.lastAttempt} is empty water. ${chancesLeft} chance${chancesLeft === 1 ? " remains" : "s remain"}. ${hint.message}`;
+    status.textContent = `${game.lastAttempt} · ${copy.missDetail} ${chancesLeft} chance${chancesLeft === 1 ? " remains" : "s remain"}. ${hint.message}`;
     prompt.textContent = `Follow the compass bearing to choose the next untried square. Open your ${copy.logReference} to review previous clues.`;
   }
 }
 
 function endGame(won) {
-  board.querySelectorAll("button").forEach((cell) => { cell.disabled = true; });
   const result = won ? activeCopy().win : activeCopy().loss;
   dialogKicker.textContent = result.kicker;
   dialogTitle.textContent = result.title;
@@ -329,12 +338,7 @@ function endGame(won) {
   victoryArtwork.width = mobyWins ? 570 : 300;
   victoryArtwork.height = mobyWins ? 726 : 368;
   victoryArtwork.hidden = false;
-  const finishedGame = game;
-  resultRevealTimer = window.setTimeout(() => {
-    resultRevealTimer = null;
-    if (game !== finishedGame || !["won", "lost"].includes(game.status)) return;
-    if (!dialog.open) dialog.showModal();
-  }, 650);
+  if (!dialog.open) dialog.showModal();
 }
 
 function startGame(role) {
@@ -342,6 +346,8 @@ function startGame(role) {
   clearTransientFeedback();
   guidedMode = Boolean(guidedToggle?.checked);
   game = createGame(role);
+  sceneElement.dataset.player = role;
+  effects.start(role);
   const copy = activeCopy();
   resetButton.disabled = false;
   ship.dataset.shipState = "intact";

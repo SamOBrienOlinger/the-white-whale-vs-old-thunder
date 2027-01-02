@@ -56,12 +56,13 @@ test("hit history and result summary reflect actual play", async ({ page }) => {
 });
 
 test("rapid replay cancels a pending result dialog", async ({ page }) => {
+  await page.clock.install();
   await page.addInitScript(() => { Math.random = () => 0; });
   await startHunt(page);
   await page.locator('[data-coordinate="A1"]').click();
   await page.locator('[data-coordinate="A2"]').click();
   await page.locator("#reset").evaluate(button => button.click());
-  await page.waitForTimeout(850);
+  await page.clock.fastForward(10_000);
   await expect(page.locator("#result-dialog")).toBeHidden();
   await expect(page.locator("#hit-count")).toHaveText("0");
   await expect(page.locator("#attempt-history li")).toHaveCount(0);
