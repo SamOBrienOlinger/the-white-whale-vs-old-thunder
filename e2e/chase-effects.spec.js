@@ -117,6 +117,34 @@ test('returning to setup cancels a pending day result', async ({ page }) => {
   await expect(page.locator('#weather')).toContainText('0 days won');
 });
 
+test('each role has its own hit and miss marks, consistent across both charts', async ({ page }) => {
+  // With motion reduced the permanent marks appear immediately, without spray.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const marks = new Set();
+  const readMark = cell => cell.evaluate(button => {
+    const mark = getComputedStyle(button, '::before');
+    return mark.visibility === 'visible' && mark.content !== 'none' ? mark.backgroundImage : '';
+  });
+  for (const role of ['moby', 'ahab']) {
+    await classic(page, role);
+    await page.locator('[data-coordinate="G7"]').click();
+    await page.locator('[data-coordinate="A1"]').click();
+    const miss = await readMark(page.locator('#board .miss'));
+    const hit = await readMark(page.locator('#board .hit'));
+    for (const mark of [miss, hit]) {
+      expect(mark).toContain('data:image/svg+xml');
+      marks.add(mark);
+    }
+
+    await campaign(page, role);
+    await page.getByRole('button', { name: 'G7', exact: true }).click();
+    await page.getByRole('button', { name: 'A1', exact: true }).click();
+    expect(await readMark(page.locator('#chart [data-miss]'))).toBe(miss);
+    expect(await readMark(page.locator('#chart [data-hit]'))).toBe(hit);
+  }
+  expect(marks.size).toBe(4);
+});
+
 test('reduced motion keeps chart feedback and both results without animated strikes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await classic(page, 'moby');
