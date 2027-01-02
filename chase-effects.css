@@ -4,7 +4,7 @@
   width: 100%;
   aspect-ratio: 8 / 3;
   margin: 0 auto .65rem;
-  background: #35565a;
+  background: #473c32;
   border: 1px solid #392819;
   outline: 1px solid #836139;
   outline-offset: 2px;
@@ -51,9 +51,9 @@
 .chase-window button::before {
   width: 27px;
   height: 27px;
-  border: 1px solid #ffe6b0;
+  border: 1px solid #f3e7cb;
   border-radius: 50%;
-  background: #192a28d9;
+  background: #271e16d9;
 }
 .chase-window button::after {
   box-sizing: content-box;
@@ -91,11 +91,11 @@
 }
 #chart button[data-hit], #board .hit {
   background-image:
-    linear-gradient(51deg, transparent 10%, #ddae6a 11% 13%, #391812 14% 16%, transparent 17%),
-    linear-gradient(228deg, transparent 9%, #381412 10% 12%, #ddae6a 13% 14%, transparent 15%);
+    linear-gradient(51deg, transparent 10%, #d3b78a 11% 13%, #391812 14% 16%, transparent 17%),
+    linear-gradient(228deg, transparent 9%, #381412 10% 12%, #d3b78a 13% 14%, transparent 15%);
 }
 #chart button[data-miss], #board .miss {
-  background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 6px, #b3dee02e 7px, transparent 8px);
+  background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 6px, #ffefc936 7px, transparent 8px);
 }
 @media (prefers-reduced-motion: reduce) {
   .square-spray, .chase-window button { display: none; }

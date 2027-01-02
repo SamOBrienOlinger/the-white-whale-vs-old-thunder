@@ -3,61 +3,159 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1d2420">
+  <meta name="theme-color" content="#201e19">
   <title>Scenes from the Chase | The White Whale versus Old Thunder</title>
   <link rel="stylesheet" href="campaign.css">
   <style>
-    main { max-width: 53rem; }
-    .leaf { padding: clamp(2.4rem, 7vw, 3.4rem) 9%; }
-    h1 { font-size: clamp(1.7rem, 5vw, 3rem); margin: .38em 0; }
-    canvas { display: block; width: 100%; height: auto; margin: auto;
-      outline: 3px double #6c5236; outline-offset: 3px; }
-    .caption { display: flex; align-items: center; justify-content: space-between;
-      margin: .7rem auto .5rem; gap: .6rem; color: var(--brown); }
-    #caption { text-align: left; font-style: italic; }
-    #control { text-decoration: underline; font-variant: small-caps; white-space: nowrap; padding-inline: .5em; }
-    .scenes, nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
-    .scenes { border-block: 1px solid var(--rule); padding: 1rem 0; }
-    legend { margin-bottom: .45rem; font-size: clamp(1.1rem, 4vw, 1.65rem); }
-    fieldset div { display: flex; gap: .3rem; }
-    fieldset button { flex: 1; background: #fff5d54d; border: 1px solid #826749; }
-    [aria-pressed=true], fieldset button:hover { color: #fff4db; background: #24444a; }
-    nav { margin-top: 1rem; }
-    nav .primary { font-size: clamp(1rem, 2.4vw, 1.25rem); letter-spacing: .025em; min-height: 3.1rem; }
-    @media (max-width: 38rem) {
-      fieldset div { flex-direction: column; }
-      .running-head { letter-spacing: .1em; }
-      .caption { font-size: .92rem; }
-      #control { padding: 0; }
+    :root { --ink: #271f18; --red: #742d21; --rule: #8d7453; }
+    body { background: radial-gradient(ellipse at 50% 40%, #4b4336, #24231f 60%, #121211); }
+    main.leaf {
+      width: min(100%, 55rem);
+      padding: clamp(2.6rem, 5vw, 3.8rem) min(8vw, 4.65rem) clamp(3rem, 6vw, 4.4rem);
+    }
+    .running-head {
+      color: var(--red);
+      font-size: clamp(.72rem, 1.32vw, .89rem);
+      text-wrap: balance;
+      border-bottom: 3px double var(--rule);
+    }
+    .running-head i { text-transform: lowercase; letter-spacing: .04em; font-size: 1.14em; }
+    h1 { font-size: clamp(1.65rem, 6.85vw, 3.55rem); margin: .4em 0; }
+    h1 i { font: italic .68em Georgia, serif; letter-spacing: -.025em; }
+    .engraving {
+      padding: 3px;
+      border: 1px solid var(--ink);
+      box-shadow: 0 0 0 2px #f7e6bf8c, 0 0 0 3px #46301ec7;
+    }
+    canvas { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+    .caption {
+      display: grid;
+      grid-template-columns: minmax(5.5rem, 1fr) 4fr minmax(5.5rem, 1fr);
+      gap: .55rem;
+      align-items: center;
+      min-height: 4.6rem;
+      padding-block: .4rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    #plate, #control { font-variant: small-caps; white-space: nowrap; color: var(--red); }
+    #plate { text-align: left; letter-spacing: .09em; }
+    #caption { font-size: clamp(1rem, 1.7vw, 1.16rem); font-style: italic; line-height: 1.35; text-wrap: balance; }
+    #control { justify-self: end; gap: .4rem; letter-spacing: .04em; font-weight: bold; }
+    #control::before {
+      content: "";
+      width: .63em;
+      height: .7em;
+      background: currentColor;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+    #control.playing::before { clip-path: none; height: .63em; }
+    #control:hover { text-decoration: underline; }
+    .scenes, nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+    .scenes { padding-top: 1rem; }
+    .scenes legend {
+      font: 400 clamp(1.35rem, 3vw, 1.77rem)/1.1 "Old Standard TT", Georgia, serif;
+      color: var(--ink);
+      letter-spacing: -.025em;
+      margin-bottom: .4rem;
+    }
+    fieldset div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    fieldset button {
+      flex-direction: column;
+      gap: .15rem;
+      padding: .5rem .1rem;
+      line-height: 1.15;
+      font-size: clamp(1rem, 1.9vw, 1.15rem);
+      border-block: 1px solid var(--rule);
+      background: #fff3d639;
+    }
+    fieldset button + button { border-left: 1px solid #95765073; }
+    fieldset button span { color: var(--red); font-size: .73em; letter-spacing: .06em; }
+    fieldset button:hover { background: #6f311616; }
+    fieldset button[aria-pressed=true] {
+      color: var(--light);
+      background: var(--red) var(--texture) center / 140% 140%;
+      background-blend-mode: multiply;
+      box-shadow: inset 0 0 0 2px var(--red), inset 0 0 0 3px #f5dab48c;
+    }
+    fieldset button[aria-pressed=true] span { color: #ffdfab; }
+    .ornament { display: flex; align-items: center; gap: .8rem; margin-block: .67rem; color: var(--red); }
+    .ornament svg { width: 2rem; height: 2rem; stroke-width: 1.25; }
+    .ornament::before, .ornament::after {
+      content: "";
+      flex: 1;
+      height: .36rem;
+      background: var(--rule);
+      clip-path: polygon(0 43%, 96% 43%, 98% 0, 100% 50%, 98% 100%, 96% 57%, 0 57%);
+    }
+    .ornament::after { transform: scaleX(-1); }
+    nav .primary {
+      background-color: #3a3025;
+      border-color: #35291f;
+      box-shadow: inset 0 0 0 3px #2c201a, inset 0 0 0 4px #f0d7b4a1;
+      font-size: clamp(1rem, 2.4vw, 1.29rem);
+      letter-spacing: .03em;
+      min-height: 3.2rem;
+    }
+    nav .primary:hover { background-color: var(--red); }
+    @media (max-width: 42rem) {
+      main.leaf { padding: 2.25rem 7.25vw 3.25rem; }
+      .running-head { letter-spacing: .11em; }
+      h1 { margin-block: .52em .6em; }
+      .scenes { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding-top: .8rem; }
+      .caption { grid-template-columns: 1fr auto; gap: 0; padding: 0; }
+      #caption { grid-area: 1 / 1 / 2 / 3; min-height: 3.4em; display: grid; align-items: end; padding-top: .6em; }
+      fieldset button { padding-block: .42rem; }
+      .ornament { margin-block: .42rem; }
+      nav { gap: .6rem; }
+      nav .primary { line-height: 1.2; text-wrap: balance; padding-block: .85rem; }
+    }
+    @media (max-width: 21rem) {
+      h1 { font-size: 1.5rem; }
+      nav { grid-template-columns: 1fr; }
+    }
+    @media (forced-colors: active) {
+      fieldset button[aria-pressed=true] { outline: 3px double Highlight; outline-offset: -5px; }
     }
   </style>
 </head>
 <body>
   <main class="leaf">
-    <p class="running-head">The White Whale versus Old Thunder</p>
-    <h1>Scenes from the Chase</h1>
-    <canvas width="960" height="360" aria-hidden="true"></canvas>
+    <p class="running-head">The White Whale <i>versus</i> Old Thunder</p>
+    <h1>Scenes <i>from the</i> Chase</h1>
+    <div class="engraving">
+      <canvas width="960" height="360" aria-hidden="true"></canvas>
+    </div>
     <div class="caption">
-      <p id="caption" role="status">The Pequod sails in pursuit of the White Whale.</p>
+      <p id="plate" aria-hidden="true">Plates I–VI</p>
+      <p id="caption" role="status">The Pequod keeps the White Whale in sight.</p>
       <button id="control" type="button">Play all</button>
     </div>
     <div class="scenes">
       <fieldset>
         <legend>Moby Dick</legend>
         <div>
-          <button data-role="moby" data-shot="miss">Miss</button>
-          <button data-role="moby" data-shot="hit">Hit</button>
-          <button data-role="moby" data-shot="win">Sinking</button>
+          <button type="button" aria-pressed="false" data-role="moby" data-shot="miss"><span aria-hidden="true">I</span>Miss</button>
+          <button type="button" aria-pressed="false" data-role="moby" data-shot="hit"><span aria-hidden="true">II</span>Hit</button>
+          <button type="button" aria-pressed="false" data-role="moby" data-shot="win"><span aria-hidden="true">III</span>Sinking</button>
         </div>
       </fieldset>
       <fieldset>
         <legend>Captain Ahab</legend>
         <div>
-          <button data-role="ahab" data-shot="miss">Miss</button>
-          <button data-role="ahab" data-shot="hit">Hit</button>
-          <button data-role="ahab" data-shot="win">Final dive</button>
+          <button type="button" aria-pressed="false" data-role="ahab" data-shot="miss"><span aria-hidden="true">IV</span>Miss</button>
+          <button type="button" aria-pressed="false" data-role="ahab" data-shot="hit"><span aria-hidden="true">V</span>Hit</button>
+          <button type="button" aria-pressed="false" data-role="ahab" data-shot="win"><span aria-hidden="true">VI</span>Final dive</button>
         </div>
       </fieldset>
+    </div>
+    <div class="ornament" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="15"/>
+        <circle cx="24" cy="24" r="18" stroke-dasharray="1 3.71"/>
+        <path d="M12 12 24 20 36 12 28 24 36 36 24 28 12 36 20 24Z"/>
+        <path d="M24 1 28 20 47 24 28 28 24 47 20 28 1 24 20 20Z" fill="#eedab5"/>
+        <path d="M24 1V24L20 20ZM47 24H24L28 20ZM24 47V24L28 28ZM1 24H24L20 28Z" fill="currentColor"/>
+      </svg>
     </div>
     <nav aria-label="Play the game">
       <a class="primary" href="index.html">Classic Chase</a>
@@ -72,16 +170,19 @@
     const buttons = [...document.querySelectorAll('[data-shot]')];
     const control = document.querySelector('#control');
     const caption = document.querySelector('#caption');
+    const plate = document.querySelector('#plate');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const titles = {
-      wake: 'A swirl of foam marks the whale’s passage.',
-      ram: 'Moby Dick splinters the hull.',
-      sink: 'The Pequod breaks apart and sinks.',
-      'harpoon-miss': 'The harpoon lands in open water.',
-      'harpoon-hit': 'The White Whale thrashes and dives.',
-      dive: 'Moby Dick disappears beneath the waves.'
+      wake: 'He passes wide, leaving a white road on the sea.',
+      ram: 'One blow, and the timbers of the Pequod groan.',
+      sink: 'The hull gives way. The sea closes over the mast.',
+      'harpoon-miss': 'The iron finds only the deep.',
+      'harpoon-hit': 'The line snaps taut as the White Whale plunges.',
+      dive: 'The flukes lift once, then slip beneath the foam.'
     };
-    let frame;
+    let frame = null, opening;
     function play(index, all) {
+      clearTimeout(opening);
       cancelAnimationFrame(frame);
       const { role, shot } = buttons[index].dataset;
       const hit = shot !== 'miss';
@@ -89,7 +190,9 @@
       const [{ action, duration }] = planStrike({ role, hit, status });
       const day = index % 3;
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+      plate.textContent = 'Plate ' + buttons[index].querySelector('span').textContent;
       caption.textContent = titles[action];
+      control.classList.add('playing');
       control.textContent = 'Stop';
       const start = performance.now();
       function tick(now) {
@@ -101,6 +204,7 @@
           stop();
           if (all) {
             paintScene(c, {});
+            plate.textContent = 'Plates I–VI';
             caption.textContent = 'Choose a scene to watch it again.';
             buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
           }
@@ -109,14 +213,17 @@
       frame = requestAnimationFrame(tick);
     }
     function stop() {
+      clearTimeout(opening);
       cancelAnimationFrame(frame);
       frame = null;
+      control.classList.remove('playing');
       control.textContent = 'Play all';
     }
     buttons.forEach((button, index) => button.addEventListener('click', () => play(index, false)));
-    control.addEventListener('click', () => frame ? stop() : play(0, true));
+    control.addEventListener('click', () => frame === null ? play(0, true) : stop());
+    reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
     paintScene(c, {});
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play(0, true);
+    if (!reduced.matches) opening = setTimeout(() => play(0, true), 1000);
   </script>
 </body>
 </html>

@@ -170,3 +170,21 @@ test('time spent away from the tab does not skip the closing scene', async ({ pa
   await page.clock.fastForward(4_000);
   await expect(page.locator('#result-dialog')).toBeVisible();
 });
+
+test('the six engraved plates can be played manually and stopped with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/animations.html');
+  await expect(page.locator('#control')).toHaveText('Play all');
+  const controls = page.locator('[data-shot]');
+  await expect(controls).toHaveCount(6);
+  for (const [index, numeral] of ['I', 'II', 'III', 'IV', 'V', 'VI'].entries()) {
+    await controls.nth(index).click();
+    await expect(page.locator('#plate')).toHaveText('Plate ' + numeral);
+    await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
+    await page.locator('#control').click();
+    await expect(page.locator('#control')).toHaveText('Play all');
+  }
+  await expect(page.getByRole('link', { name: 'Classic Chase' })).toHaveAttribute('href', 'index.html');
+  await expect(page.getByRole('link', { name: 'Three-Day Campaign' })).toHaveAttribute('href', 'campaign.html');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
