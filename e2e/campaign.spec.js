@@ -7,6 +7,7 @@ function radio(page, name, value) {
 test('campaign is discoverable, supports keyboard and reveals all three targets', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.clock.install();
   await page.goto('/');
   await page.getByRole('link', { name: 'Explore the three-day campaign' }).click();
   await expect(page.locator('#play')).toBeHidden();
@@ -28,6 +29,12 @@ test('campaign is discoverable, supports keyboard and reveals all three targets'
       if (await available.count() === 0) break;
       await available.first().click();
     }
+    await expect(available).toHaveCount(0);
+    // A defeat can play the last attempt and the other side's reply. Each
+    // needs a frame to finish, even if a slow browser missed the transition.
+    // The animation tests exercise both roles at normal playback speed.
+    await page.clock.fastForward(1_200);
+    await page.clock.fastForward(3_500);
     await expect(page.locator('#result')).toBeVisible();
     await expect(page.locator('#chart [data-target]')).toHaveCount(5);
     await page.locator('#next').click();
