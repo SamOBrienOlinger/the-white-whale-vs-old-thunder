@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="ux-enhancements.css?v=20261101-1">
   <link rel="stylesheet" href="landing.css?v=20261228-1">
   <link rel="stylesheet" href="site-nav.css">
-  <link rel="stylesheet" href="chase-effects.css">
+  <link rel="stylesheet" href="chase-effects.css?v=20270102">
 </head>
 <body class="landing-active">
   <nav class="site-nav" aria-label="Main">
@@ -89,12 +89,13 @@
         <div class="chase-window">
           <div class="chase-view">
             <canvas width="960" height="360" aria-hidden="true"></canvas>
+            <div class="strike-caption" aria-hidden="true"><strong></strong><span></span></div>
             <button type="button" aria-label="Pause sea animations"></button>
           </div>
         </div>
         <figure class="board-wrap" tabindex="0" role="group" aria-label="Sea chart. Scroll horizontally if needed to reach every coordinate."><figcaption class="chart-caption"><span>The voyage of the <em>Pequod</em></span><span>Choose one square</span></figcaption><div class="coordinate-board" id="board" aria-label="Search grid" aria-describedby="board-instruction board-keyboard-help"></div></figure>
       </div>
-      <div class="legend" aria-label="Grid legend"><span class="legend-untried">Untried water</span><span><i class="legend-hit"></i> <span id="legend-hit-label">Target struck</span></span><span><i class="legend-miss"></i> Empty water</span></div>
+      <div class="legend" aria-label="Grid legend"><span class="legend-untried">Untried water</span><span><i class="legend-hit"></i> <span id="legend-hit-label">Target struck</span></span><span><i class="legend-miss"></i> <span id="legend-miss-label">Empty water</span></span></div>
       <details class="attempt-log" id="attempt-log">
         <summary><span id="log-title">Chase record</span> <span class="log-count" id="log-count">0 of 5 attempts</span></summary>
         <p class="history-empty" id="history-empty">Your attempts and clues will appear here.</p>
@@ -115,8 +116,8 @@
   <dialog id="about-dialog" class="landing-dialog" aria-labelledby="about-dialog-title"><h2 id="about-dialog-title">About the Tale</h2><p>Moby Dick and Captain Ahab meet in the final chase of Herman Melville’s <em>Moby-Dick</em>. This game turns that confrontation into a short coordinate chase of vengeance, survival and fate.</p><button type="button" data-close-landing-dialog>Return to the Chase</button></dialog>
   <dialog id="result-dialog" class="result-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message"><p class="dialog-kicker" id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-message"></p><p id="result-statline" class="result-statline"></p><p id="target-reveal"></p><img id="victory-artwork" class="victory-artwork" src="assets/images/moby-victory.jpeg" alt="A white whale beneath the waves as the wrecked Pequod sinks above it." width="570" height="726" hidden><button id="play-again" type="button">Take up the chase again</button><button class="secondary-dialog-button" id="choose-role" type="button">Choose another side</button></dialog>
 
-  <script src="landing.js?v=20261101-3"></script>
-  <script type="module" src="script.js?v=20270101"></script>
+  <script src="landing.js?v=20270102"></script>
+  <script type="module" src="script.js?v=20270102"></script>
 </body>
 </html>
 

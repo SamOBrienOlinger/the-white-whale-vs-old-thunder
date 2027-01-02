@@ -118,6 +118,21 @@ function wash(c, x, y, width, time, power) {
 }
 
 function lookout(c, time, damage, role, bob) {
+  if (role === 'ahab') {
+    const x = 324 + 12 * sin(time * .82);
+    const y = 111 - 5 * sin(time * 1.38);
+    const angle = -.15 + .06 * sin(time * 1.38);
+    whale(c, time, x, y, angle, 1.25, .71 * sin(time * 2), damage);
+    const [bx, by] = point(x, y, angle, 105, -29);
+    c.save();
+    c.translate(bx, by);
+    c.scale(-1, 1);
+    breath(c, 0, 0, (time % 6) / 1.55);
+    c.restore();
+    wash(c, x + 104, 126 + bob, 175, time, .77);
+    whaleboat(c, time, bob, 89 + 5 * sin(time * .6));
+    return;
+  }
   ship(c, time, 113 + 6 * sin(time * .65), 122 + bob, .02 * bob, .86,
     role === 'moby' ? damage : 0);
   const x = 340 + 6 * sin(time * .7);
@@ -127,7 +142,7 @@ function lookout(c, time, damage, role, bob) {
   c.translate(x, y);
   c.rotate(angle);
   c.scale(-1.26, 1.26);
-  drawWhale(c, { time, flex: .72 * sin(time * 2), wounded: role === 'ahab' ? damage : 0 });
+  drawWhale(c, { time, flex: .72 * sin(time * 2) });
   c.restore();
   const [bx, by] = point(x, y, angle, -105, -29);
   breath(c, bx, by, (time % 6) / 1.55);
@@ -147,48 +162,71 @@ function cast(c, time, t, action, bob) {
   const heave = progress(t, .59, 1.08) - progress(t, 1.08, final ? 1.83 : 1.6);
   const sound = progress(t, final ? 1.36 : 1.08, final ? 2.95 : 2.06);
   const pull = strain * (1 - .78 * sound);
-  const surge = 15 * t + 47 * strain - 11 * heave;
-  const bx = 89 + surge, by = 125 + bob - 5 * pull;
-  const pitch = .018 * bob - .122 * pull + .035 * sin(7 * time);
+  const surge = 15 * t + 47 * strain - (hit ? 11 * heave : 0);
 
   // The miss falls short as the back slips under and a fluke rolls up.
   const roll = sin(elapsed * 11) * (1 - sound);
-  const wx = hit ? 283 + 19 * t + 22 * strain + 9 * heave : 366 + 31 * t;
+  const dodge = progress(t, .11, 1.09);
+  const wx = hit ? 283 + 19 * t + 22 * strain + 9 * heave : 332 + 74 * dodge;
   const wy = hit
-    ? 139 - 30 * progress(t, 0, .59) - 25 * heave + 4 * roll + 170 * sound ** 2
-    : 118 + 142 * progress(t, .17, 1.35) ** 2;
-  const pitchW = hit ? -.12 - .27 * heave + .063 * roll + 1.24 * sound
-    : .13 + .89 * progress(t, .12, 1.1);
+    ? 139 - 30 * progress(t, 0, .59) - 20 * heave + 3 * roll + 170 * sound ** 2
+    : 113 + 144 * progress(t, .36, 1.57) ** 2;
+  const pitchW = hit ? -.12 - .24 * heave + .063 * roll + 1.24 * sound
+    : -.13 + 1.22 * progress(t, .35, 1.35);
   const size = hit ? 1.21 : 1.02;
   if (hit && heave > 0) spray(c, wx - 57, 123, elapsed * .93, false, 1.13);
   whale(c, time, wx, wy, pitchW, size,
-    hit ? .8 * sin(8 * t) + sound : .85 * sin(t * 4.7), 0);
-  if (!hit) wash(c, wx + 85, 125, 92, time, 1 - progress(t, .16, 1.26));
+    hit ? .8 * sin(8 * t) + sound : .68 * sin(t * 2.8), 0);
+  if (!hit) wash(c, wx + 62, 125, 151, time, 1 - progress(t, .57, 1.3));
 
+  // The iron bites into the shoulder or falls short. In the latter case
+  // its shaft pivots underwater while the loose hemp washes back to the boat.
+  const target = hit ? point(wx, wy, pitchW, -9 * size, -14 * size)
+    : [236 + 26 * progress(elapsed, 0, .49), 129 + 65 * progress(elapsed, 0, .63)];
+  const angle = -.37 + .56 * flight + (hit ? .22 : .54) * flight ** 2
+    + (hit ? (pitchW + .12) * strain : .58 * progress(elapsed, 0, .6));
+  const slack = hit ? 29 * (1 - strain) + 1 : 24 + 24 * progress(elapsed, 0, .55);
+  whaleboat(c, time, bob, 89 + surge, { throwArm, pull, flight, target, angle, slack });
+}
+
+function whaleboat(c, time, bob, bx, {
+  throwArm = 0, pull = 0, flight = 0, target: [targetX, targetY] = [0, 0], angle = -.37, slack = 24
+} = {}) {
+  const by = 125 + bob - 5 * pull;
+  const pitch = .018 * bob - .122 * pull + .035 * sin(7 * time);
   c.save();
   c.translate(bx, by);
   c.rotate(pitch);
   drawBoat(c, { time, cast: throwArm, pull });
   c.restore();
   wash(c, bx + 69, by + pitch * 42, 133, time, .83);
-
   const [hx, hy] = point(bx, by, pitch, 26 + 34 * throwArm,
     -38 + 3 * throwArm - 7 * sin(PI * throwArm));
   const [bowX, bowY] = point(bx, by, pitch, 66, -13);
-  const [targetX, targetY] = hit ? point(wx, wy, pitchW, -9 * size, -14 * size)
-    : [251 + elapsed * 115, 129 + elapsed * 177];
-  const angle = -.37 + .56 * flight + .22 * flight ** 2
-    + (hit ? (pitchW + .12) * strain : elapsed * 1.87);
   const x = (hx + cos(angle) * 30) * (1 - flight) + targetX * flight;
   const y = (hy + sin(angle) * 30) * (1 - flight) + targetY * flight - 16 * sin(PI * flight);
-  const [endX, endY] = point(x, y, angle, -47 + 28 * strain, 0);
-  const slack = hit ? 26 * (1 - strain) + 2 : 33 + 45 * elapsed;
+  const [endX, endY] = point(x, y, angle, -19, 0);
   c.beginPath();
   c.moveTo(bowX, bowY);
   c.quadraticCurveTo((bowX + endX) / 2, (bowY + endY) / 2 + slack, endX, endY);
   stroke(c, '#fffae4db', 2.42);
   stroke(c, ink, 1.28);
   if (y < 202) iron(c, x, y, angle);
+}
+
+// On a miss the ship clears the charge by a boat's length. The whale
+// sounds in her wake without either the shock or the burst of timber.
+function passAstern(c, time, t, damage, bob) {
+  const keel = 289 + 44 * t + 12 * progress(t, .24, .91);
+  const deck = 122 + bob;
+  ship(c, time, keel, deck, .018 * bob, .89, damage);
+  wash(c, keel + 51, deck, 179, time, .77);
+  const run = progress(t, .02, .72);
+  const dip = progress(t, .52, 1.51);
+  const x = 14 + 105 * run + 78 * dip;
+  whale(c, time, x, 146 - 34 * run + 171 * dip ** 2,
+    -.16 + 1.18 * dip, 1.16, .86 * sin(t * 7.3), 0);
+  wash(c, x + 44, 126, 128, time, 1 - dip);
 }
 
 function ram(c, time, t, final, damage, bob) {
@@ -204,9 +242,10 @@ function ram(c, time, t, final, damage, bob) {
   ship(c, time, stern, deck, rock, 1.09,
     t >= .59 ? damage : Math.max(0, damage - .5), split);
   wash(c, stern + 72, deck, 168, time, .7 * (1 - sink));
-  const x = 22 + 166 * attack - 34 * rebound;
-  const y = 150 - 29 * attack + 162 * rebound ** 2;
-  const pitch = -.12 - .198 * attack + 1.04 * rebound;
+  // The blunt forehead meets the stern at the instant the hull recoils.
+  const x = 5 + 122 * attack + 19 * shock - 25 * rebound;
+  const y = 149 - 32 * attack - 16 * shock + 162 * rebound ** 2;
+  const pitch = -.14 + .085 * attack + .86 * rebound;
   spray(c, x - 13, 128, (t + .04) * .79, false, .83);
   whale(c, time, x, y, pitch, 1.28, sin(t * 8.44) + .43 * rebound, 0);
   wash(c, x + 44, 126, 117, time, 1 - rebound);
@@ -256,10 +295,7 @@ export function paintScene(c, { day = 0, time = 0, action = 'idle', t = 0, damag
   if (action === 'idle') {
     lookout(c, time, damage, role, bob);
   } else if (action === 'wake') {
-    const x = 69 + 218 * t;
-    const dip = progress(t, .43, 1.43);
-    whale(c, time, x, 147 - 35 * sin(PI * clamp(t)) + 153 * dip ** 2,
-      -.23 + 1.21 * dip, 1.24, .89 * sin(t * 8), 0);
+    passAstern(c, time, t, damage, bob);
   } else if (strike) {
     ram(c, time, t, action === 'sink', damage, bob);
   } else {
@@ -267,19 +303,24 @@ export function paintScene(c, { day = 0, time = 0, action = 'idle', t = 0, damag
   }
   paintWaves(c, day, time, true);
   if (action === 'wake') {
-    wash(c, 68 + 222 * t, 133, 186, time, 1 - progress(t, .76, 1.59));
-    for (let i = 0; i < 5; i++) spray(c, 66 + 47 * i, 131, (t - .19 * i) * 1.1, false, .59);
+    spray(c, 224, 132, u * 1.17, false, .83);
+    spray(c, 102, 133, (u - .27) * 1.19, false, .72);
+    eddy(c, 172, 137, 108 * clamp(u), u, sin(PI * clamp(u / 1.17)));
   } else if (strike) {
-    spray(c, 286, 119, u * .94, true, 1.32);
-    spray(c, 154, 132, (u - .41) * 1.18, false, .95);
+    spray(c, 243, 112, u * .94, true, 1.32);
+    spray(c, 98, 132, (u - .41) * 1.18, false, .95);
     if (action === 'sink') {
       spray(c, 354, 132, u - .84, true, 1.06);
       spray(c, 269, 131, u - 1.33, false, 1.02);
       wreck(c, time, t);
     }
   } else if (action === 'harpoon-miss') {
-    spray(c, 251, 129, u * .94, false, .94);
-    eddy(c, 252, 130, 77 * clamp(u), u, sin(PI * clamp(u / 1.2)));
+    c.save();
+    c.translate(236, 129);
+    c.scale(.55, 1.12);
+    spray(c, 0, 0, u * 1.1, false, 1.17);
+    c.restore();
+    eddy(c, 236, 130, 77 * clamp(u), u, sin(PI * clamp(u / 1.2)));
   } else if (action !== 'idle') {
     spray(c, 281, 125, u * 1.2, false, .69);
     spray(c, 411, 129, (u - (action === 'dive' ? .92 : .69)) * 1.23, false, 1.15);
@@ -289,29 +330,37 @@ export function paintScene(c, { day = 0, time = 0, action = 'idle', t = 0, damag
   finishPrint(c, day, time);
 }
 
-// A small, isolated impression of the target on the chosen square only.
-// Its bearing never changes with the hidden run of squares.
+// Each miniature follows the player's attack. A miss shows only their
+// own whale or iron. The fixed angles disclose no part of the hidden run.
 export function paintImpact(c, role, hit, t, size) {
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.clearRect(0, 0, 144, 144);
   c.save();
   c.translate(72, 72);
-  const moby = role === 'moby';
   const after = progress(t, .59, 1.14);
   c.globalAlpha = progress(t, 0, .13) * (1 - after);
-  const scale = size / 208;
-  if (hit && moby) {
-    ship(c, t, 0, size * (.19 + .43 * after), after * .47, scale, t < .59 ? 0 : 1, after);
-  } else if (hit) {
-    whale(c, t, 0, size * after * .5, -.18 + after * .66, scale, sin(t * 12), after);
-  }
-  if (!moby) {
+  if (role === 'moby') {
+    const run = progress(t, 0, .59);
+    const kick = sin(PI * after);
+    if (hit) {
+      ship(c, t, size * (.19 + after * .26), size * (.09 - .17 * kick),
+        kick * .36, size / 245, t < .59 ? 0 : 1);
+    }
+    const angle = hit ? -.28 + after * .66 : -.21 + progress(t, .38, 1.03) * 1.5;
+    const x = size * (hit ? -.79 + .36 * run - .1 * after : -.68 + .68 * run + .26 * after);
+    whale(c, t, x, size * (.5 - .38 * run + .46 * after), angle, size / 224,
+      sin(t * 9), 0);
+  } else {
+    if (hit) whale(c, t, 0, size * after * .5, -.18 + after * .66, size / 208, sin(t * 12), 0);
     c.scale(.65, .65);
     const flight = clamp((t - .12) / .47);
     iron(c, (flight - 1) * 98, (flight ** 2 - 1) * 85 + after * 44, .7 + after * .58);
-  } else if (t <= .59) {
-    spray(c, 0, t * 70 - 41, t * 1.62, false, .33);
   }
   c.restore();
-  spray(c, 72, 72, (t - .57) / .76, hit && moby, .68);
+  if (!hit && role === 'moby') {
+    const wake = clamp((t - .34) / .99);
+    eddy(c, 72, 77, wake * size, t, sin(PI * wake));
+  } else {
+    spray(c, 72, 72, (t - .59) / .74, hit && role === 'moby', .68);
+  }
 }

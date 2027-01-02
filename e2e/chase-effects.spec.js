@@ -22,17 +22,26 @@ for (const [role, miss, hit, victory, defeat] of [
   ['moby', 'wake', 'ram', 'sink', 'dive'],
   ['ahab', 'harpoon-miss', 'harpoon-hit', 'dive', 'sink']
 ]) {
+  const captain = role === 'ahab';
+  const player = captain ? 'Captain Ahab' : 'Moby Dick';
+  const missed = captain ? 'Your harpoon falls short' : 'You pass astern of the Pequod';
+  const landed = captain ? 'You harpoon Moby Dick' : 'You ram the Pequod';
   test(`classic ${role} strikes preserve clues and play the winner’s scene before results`, async ({ page }) => {
     await classic(page, role);
     const stage = page.locator('.chase-stage');
     const cell = square => page.locator(`[data-coordinate="${square}"]`);
     const result = page.locator('#result-dialog');
 
+    await expect(stage).toHaveAttribute('data-player', role);
+    await expect(stage.locator('.strike-caption')).toContainText(player);
     await cell('G7').click();
     await expect(stage).toHaveAttribute('data-action', miss);
+    await expect(stage.locator('.strike-caption')).toContainText(missed);
+    await expect(cell('G7')).toHaveAttribute('aria-label', captain ? /harpoon falls short/ : /surge past the Pequod/);
     await expect(page.locator('#bearing-title')).toHaveText('North-West from G7');
     await cell('A1').press('Enter');
     await expect(stage).toHaveAttribute('data-action', hit);
+    await expect(stage.locator('.strike-caption')).toContainText(landed);
     await expect(cell('A2')).toBeFocused();
     await expect(page.locator('#board .hit')).toHaveCount(1);
     await expect(page.locator('#board button:enabled')).toHaveCount(47);
@@ -48,6 +57,7 @@ for (const [role, miss, hit, victory, defeat] of [
     await expect(stage).not.toHaveAttribute('data-action');
     for (const square of ['G7', 'G6', 'G5', 'G4', 'G3']) await cell(square).click();
     await expect(stage).toHaveAttribute('data-action', defeat);
+    await expect(stage.locator('.strike-caption strong')).toHaveText(captain ? 'Moby Dick' : 'Captain Ahab');
     await expect(result).toBeHidden();
     await expect(result).toBeVisible();
     await expect(result).toHaveAttribute('data-result', 'loss');
@@ -60,11 +70,15 @@ for (const [role, miss, hit, victory, defeat] of [
     const result = page.locator('#result');
 
     for (let day = 0; day < 3; day++) {
+      await expect(stage.locator('.strike-caption')).toContainText(player);
       await cell('G7').click();
+      await expect(stage.locator('.strike-caption')).toContainText(missed);
       await expect(stage).toHaveAttribute('data-action', miss);
       await expect(page.locator('#status')).toContainText('north-west');
       await cell('A1').click();
       await expect(stage).toHaveAttribute('data-action', hit);
+      await expect(stage.locator('.strike-caption')).toContainText(landed);
+      await expect(page.locator('#log')).toContainText(captain ? 'Your harpoon strikes Moby Dick.' : 'Your ram strikes the Pequod');
       await expect(page.locator('#chart [data-hit]')).toHaveCount(1);
       await expect(page.locator('#chart [data-target]')).toHaveCount(0);
 
@@ -177,14 +191,36 @@ test('the six engraved plates can be played manually and stopped with reduced mo
   await expect(page.locator('#control')).toHaveText('Play all');
   const controls = page.locator('[data-shot]');
   await expect(controls).toHaveCount(6);
+  await expect(page.locator('[data-role=moby]:visible')).toHaveCount(3);
+  await expect(page.locator('[data-role=ahab]:visible')).toHaveCount(0);
   for (const [index, numeral] of ['I', 'II', 'III', 'IV', 'V', 'VI'].entries()) {
+    if (index === 3) {
+      await page.locator('input[name=role][value=ahab]').check();
+      await expect(page.locator('[data-role=moby]:visible')).toHaveCount(0);
+      await expect(page.locator('[data-role=ahab]:visible')).toHaveCount(3);
+    }
     await controls.nth(index).click();
     await expect(page.locator('#plate')).toHaveText('Plate ' + numeral);
     await expect(page.locator('[aria-pressed=true]')).toHaveCount(1);
     await page.locator('#control').click();
     await expect(page.locator('#control')).toHaveText('Play all');
   }
-  await expect(page.getByRole('link', { name: 'Classic Chase' })).toHaveAttribute('href', 'index.html');
-  await expect(page.getByRole('link', { name: 'Three-Day Campaign' })).toHaveAttribute('href', 'campaign.html');
+  await expect(page.getByRole('link', { name: 'Classic Chase' })).toHaveAttribute('href', 'index.html?role=ahab');
+  await expect(page.getByRole('link', { name: 'Three-Day Campaign' })).toHaveAttribute('href', 'campaign.html?role=ahab');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('switching sides stops the previous sequence and carries the chosen role into both games', async ({ page }) => {
+  await page.goto('/animations.html?role=ahab');
+  await expect(page.locator('input[name=role][value=ahab]')).toBeChecked();
+  await page.locator('[data-role=ahab][data-shot=hit]').click();
+  await page.locator('input[name=role][value=moby]').check();
+  await expect(page.locator('[data-role=ahab][aria-pressed=true]')).toHaveCount(0);
+  await expect(page.locator('#caption')).toContainText('Pequod');
+  await expect(page).toHaveURL(/role=moby/);
+  await page.getByRole('link', { name: 'Classic Chase' }).click();
+  await expect(page.locator('.side-choice[data-role=moby]')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/animations.html?role=ahab');
+  await page.getByRole('link', { name: 'Three-Day Campaign' }).click();
+  await expect(page.locator('input[name=side][value=ahab]')).toBeChecked();
 });

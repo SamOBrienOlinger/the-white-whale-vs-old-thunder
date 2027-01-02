@@ -110,4 +110,6 @@ document.querySelectorAll('[data-close-landing-dialog]').forEach((button) => but
 }));
 document.addEventListener('whitewhale:return', returnToLanding);
 
-setBeginState();
+const previewRole = new URLSearchParams(location.search).get('role');
+if (sideChoices.some(button => button.dataset.role === previewRole)) selectRole(previewRole);
+else setBeginState();

@@ -100,3 +100,67 @@
 @media (prefers-reduced-motion: reduce) {
   .square-spray, .chase-window button { display: none; }
 }
+
+/* The legend travels with the engraving when a low square scrolls into view. */
+.strike-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: .65em;
+  align-items: center;
+  justify-content: center;
+  padding: .3em .4em;
+  font: italic clamp(.8rem, 2.9vw, 1.05rem)/1.12 Georgia, serif;
+  color: #fff3d8;
+  text-shadow: 0 1px 2px #130e09;
+  background: #1d1711e8;
+  border-top: 1px solid #e3c696a6;
+  pointer-events: none;
+  text-align: center;
+  text-wrap: balance;
+}
+.strike-caption strong {
+  border-right: 1px solid #b89a6b;
+  padding-right: .65em;
+  font: bold small-caps .93em/1.1 Georgia, serif;
+  color: #f4d49b;
+  letter-spacing: .03em;
+}
+
+/* Leave a small woodcut in each tried square when the spray subsides.
+   Only the chosen role and that square's result select the mark. */
+.chase-stage[data-player="moby"] {
+  --hit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 18' fill='%23fff1d2'%3E%3Cpath d='M1 12L15 13L31 11L24 16H6ZM5 11Q9 9 9 3Q13 7 11 11ZM12 11Q16 6 16 1Q21 5 19 11ZM20 11L22 4L29 10Z'/%3E%3Cpath stroke='%23fff1d2' fill='none' d='M9 2V13M16 0V13M22 3V13M2 17Q7 15 13 17T29 17'/%3E%3C/svg%3E");
+  --miss-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 18' fill='%23fff1d2'%3E%3Cpath d='M14 13Q14 9 9 9Q4 8 1 1Q10 1 16 6Q23 1 31 1Q28 8 22 9Q18 9 18 13Z'/%3E%3Cpath stroke='%23fff1d2' fill='none' d='M1 13Q5 11 9 13T17 13T25 13T32 13M5 16Q10 14 15 16T27 16'/%3E%3C/svg%3E");
+}
+.chase-stage[data-player="ahab"] {
+  --hit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 18' fill='%23fff1d2'%3E%3Cpath d='M5 11Q11 10 16 7L27 6Q31 6 31 10L31 13H24L30 14Q23 17 10 13L6 13L2 17L2 13L4 12L1 7ZM6 1L8 0L17 6L18 4L20 9L13 8L15 7Z'/%3E%3Ccircle cx='24' cy='11' r='1' fill='%23512722'/%3E%3C/svg%3E");
+  --miss-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 18' fill='%23fff1d2'%3E%3Cpath d='M1 2L3 0L18 10L18 7L22 14L13 12L16 11ZM22 10L21 3L24 4ZM24 12L28 6L30 8Z'/%3E%3Cpath stroke='%23fff1d2' fill='none' d='M1 15Q6 13 11 15T21 15T31 15M9 17H25'/%3E%3C/svg%3E");
+}
+#board button:is(.hit,.miss), #chart button:is([data-hit],[data-miss]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+}
+#chart button:is([data-hit],[data-miss]) { font-size: .92rem; }
+#board button:is(.hit,.miss)::before, #chart button:is([data-hit],[data-miss])::before {
+  content: "";
+  width: 29px;
+  height: 16px;
+  background: var(--miss-mark) center / contain no-repeat;
+}
+#board button.hit::before, #chart button[data-hit]::before { background-image: var(--hit-mark); }
+:is(#board, #chart) button:has(.square-spray)::before { visibility: hidden; }
+
+/* Highlight the target of the action on the Classic frontispiece. */
+.scene[data-player="moby"] { --contact: 50% 49%; --wake: 73% 65%; }
+.scene[data-player="ahab"] { --contact: 58% 76%; --wake: 34% 64%; }
+.scene[data-player].impact-hit::after {
+  background: radial-gradient(ellipse 29% 14% at var(--contact), #fff0cda6, transparent);
+}
+.scene[data-player].impact-miss::after {
+  background: radial-gradient(ellipse 22% 8% at var(--wake), #ece5d785, transparent);
+}

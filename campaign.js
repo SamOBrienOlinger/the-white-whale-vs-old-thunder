@@ -72,7 +72,7 @@ function startDay(day) {
   });
   $('ability').textContent = game.role === 'moby' ? 'Use echo-location' : 'Call the lookout';
   $('ability-note').textContent = 'One special clue per day.';
-  $('status').textContent = 'Pick a square to find ' + role.target + '.';
+  $('status').textContent = 'Pick a square to ' + role.action + '.';
   $('log').parentElement.open = false;
   render();
   chartFrame.scrollLeft = 0;
@@ -90,6 +90,7 @@ new ResizeObserver(updateChartHint).observe(chartFrame);
 
 function render({ focusIndex, revealTarget = false, keyboard = false } = {}) {
   const { rules, hits, attempts, target, status, clues } = game;
+  const copy = ROLE_COPY[game.role];
   const remaining = rules.attempts - attempts.length;
   $('stats').textContent = `${hits.length}/${rules.hits} strikes · ${remaining} ${remaining === 1 ? 'chance' : 'chances'} left`;
   $('ability').disabled = game.abilityUsed || status !== 'playing';
@@ -106,6 +107,7 @@ function render({ focusIndex, revealTarget = false, keyboard = false } = {}) {
     if (hit) btn.dataset.hit = '';
     else if (tried) btn.dataset.miss = '';
     if (revealed) btn.dataset.target = '';
+    if (tried) btn.setAttribute('aria-description', hit ? copy.hitDetail : copy.missDetail);
     btn.setAttribute('aria-label', btn.textContent + (hit ? ', hit' : tried ? ', miss' : revealed ? ', target' : ''));
     grid.append(btn);
   }
@@ -117,7 +119,7 @@ function render({ focusIndex, revealTarget = false, keyboard = false } = {}) {
   }));
   if (!clues.length) {
     const empty = document.createElement('li');
-    empty.textContent = 'No strikes yet.';
+    empty.textContent = game.role === 'moby' ? 'No charges yet.' : 'No harpoons cast yet.';
     $('log').append(empty);
   }
   if (focusIndex !== undefined && status === 'playing') {
@@ -135,7 +137,7 @@ function finishDay() {
   $('power').hidden = true;
   $('result').hidden = false;
   $('result-title').textContent = game.status === 'won' ? 'Chase won' : 'Chase lost';
-  $('result-copy').textContent = 'The hidden target was ' + game.target.map(i => coord(i, game.rules.size)).join(', ') + '.';
+  $('result-copy').textContent = ROLE_COPY[game.role].targetTitle + ' occupied ' + game.target.map(i => coord(i, game.rules.size)).join(', ') + '.';
   if (game.day === DAYS.length - 1) {
     const { wins } = campaignResult(completed);
     const whaleWins = (game.role === 'moby') === (wins >= 2);
@@ -174,7 +176,8 @@ $('chart').addEventListener('click', event => {
   const i = [...event.currentTarget.children].indexOf(event.target);
   if (!strike(game, i)) return;
   const clue = game.clues.at(-1);
-  $('status').textContent = coord(i, game.rules.size) + ': ' + clue.text;
+  const coordinate = coord(i, game.rules.size);
+  $('status').textContent = coordinate + ' · ' + (clue.hit ? 'Hit' : 'Miss') + ' — ' + clue.text;
   $('needle').classList.toggle('pointing', !clue.hit);
   if (!clue.hit) {
     const direction = hint(game, i).direction;
@@ -183,6 +186,7 @@ $('chart').addEventListener('click', event => {
   render({ focusIndex: i, keyboard: event.detail === 0 });
   const finished = game.status !== 'playing';
   effects.play($('chart').children[i], {
+    coordinate,
     hit: clue.hit,
     status: game.status,
     day: game.day,
@@ -267,5 +271,7 @@ soundButton.addEventListener('click', async () => {
   }
 });
 
+const previewRole = new URLSearchParams(location.search).get('role');
+if (Object.hasOwn(ROLE_COPY, previewRole)) form.elements.side.value = previewRole;
 showRules();
 showRecords();

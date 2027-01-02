@@ -50,34 +50,53 @@
     }
     #control.playing::before { clip-path: none; height: .63em; }
     #control:hover { text-decoration: underline; }
-    .scenes, nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
-    .scenes { padding-top: 1rem; }
-    .scenes legend {
-      font: 400 clamp(1.35rem, 3vw, 1.77rem)/1.1 "Old Standard TT", Georgia, serif;
-      color: var(--ink);
-      letter-spacing: -.025em;
-      margin-bottom: .4rem;
+    nav, .sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+    .sides { gap: .4rem; margin-bottom: 1.15rem; }
+    .sides span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5em;
+      min-height: 46px;
+      height: 100%;
+      padding: .3em;
+      border: 1px solid var(--rule);
+      color: var(--brown);
+      font-size: clamp(1rem, 3.8vw, 1.32rem);
+      font-variant: small-caps;
+      font-weight: bold;
     }
-    fieldset div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    fieldset button {
+    .sides input:checked + span::before {
+      content: "";
+      width: .56em;
+      height: .28em;
+      margin-top: -.12em;
+      border-bottom: 2px solid;
+      border-left: 2px solid;
+      transform: rotate(-45deg);
+    }
+    .scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .scenes button {
       flex-direction: column;
-      gap: .15rem;
-      padding: .5rem .1rem;
+      gap: .25rem;
+      padding: .65rem .15rem;
       line-height: 1.15;
-      font-size: clamp(1rem, 1.9vw, 1.15rem);
-      border-block: 1px solid var(--rule);
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      border-bottom: 1px solid var(--rule);
       background: #fff3d639;
+      text-wrap: balance;
     }
-    fieldset button + button { border-left: 1px solid #95765073; }
-    fieldset button span { color: var(--red); font-size: .73em; letter-spacing: .06em; }
-    fieldset button:hover { background: #6f311616; }
-    fieldset button[aria-pressed=true] {
+    .scenes button + button { border-left: 1px solid #95765073; }
+    .scenes small { color: var(--red); font-size: .79em; font-variant: small-caps; letter-spacing: .06em; }
+    .scenes small span::after { content: " · "; }
+    .sides label:hover span, .scenes button:hover { background: #6f311616; }
+    .sides input:checked + span, .scenes button[aria-pressed=true] {
       color: var(--light);
       background: var(--red) var(--texture) center / 140% 140%;
       background-blend-mode: multiply;
       box-shadow: inset 0 0 0 2px var(--red), inset 0 0 0 3px #f5dab48c;
     }
-    fieldset button[aria-pressed=true] span { color: #ffdfab; }
+    .scenes button[aria-pressed=true] small { color: #ffdfab; }
     .ornament { display: flex; align-items: center; gap: .8rem; margin-block: .67rem; color: var(--red); }
     .ornament svg { width: 2rem; height: 2rem; stroke-width: 1.25; }
     .ornament::before, .ornament::after {
@@ -101,10 +120,10 @@
       main.leaf { padding: 2.25rem 7.25vw 3.25rem; }
       .running-head { letter-spacing: .11em; }
       h1 { margin-block: .52em .6em; }
-      .scenes { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding-top: .8rem; }
+      .sides { margin-bottom: .85rem; }
       .caption { grid-template-columns: 1fr auto; gap: 0; padding: 0; }
       #caption { grid-area: 1 / 1 / 2 / 3; min-height: 3.4em; display: grid; align-items: end; padding-top: .6em; }
-      fieldset button { padding-block: .42rem; }
+      .scenes button { padding-block: .55rem; }
       .ornament { margin-block: .42rem; }
       nav { gap: .6rem; }
       nav .primary { line-height: 1.2; text-wrap: balance; padding-block: .85rem; }
@@ -114,7 +133,7 @@
       nav { grid-template-columns: 1fr; }
     }
     @media (forced-colors: active) {
-      fieldset button[aria-pressed=true] { outline: 3px double Highlight; outline-offset: -5px; }
+      .scenes button[aria-pressed=true] { outline: 3px double Highlight; outline-offset: -5px; }
     }
   </style>
 </head>
@@ -122,31 +141,27 @@
   <main class="leaf">
     <p class="running-head">The White Whale <i>versus</i> Old Thunder</p>
     <h1>Scenes <i>from the</i> Chase</h1>
+    <fieldset class="sides" aria-label="Choose your side">
+      <label><input type="radio" name="role" value="moby" checked><span>Moby Dick</span></label>
+      <label><input type="radio" name="role" value="ahab"><span>Captain Ahab</span></label>
+    </fieldset>
     <div class="engraving">
       <canvas width="960" height="360" aria-hidden="true"></canvas>
     </div>
     <div class="caption">
-      <p id="plate" aria-hidden="true">Plates I–VI</p>
-      <p id="caption" role="status">The Pequod keeps the White Whale in sight.</p>
+      <p id="plate" aria-hidden="true">Plates I–III</p>
+      <p id="caption" role="status"></p>
       <button id="control" type="button">Play all</button>
     </div>
-    <div class="scenes">
-      <fieldset>
-        <legend>Moby Dick</legend>
-        <div>
-          <button type="button" aria-pressed="false" data-role="moby" data-shot="miss"><span aria-hidden="true">I</span>Miss</button>
-          <button type="button" aria-pressed="false" data-role="moby" data-shot="hit"><span aria-hidden="true">II</span>Hit</button>
-          <button type="button" aria-pressed="false" data-role="moby" data-shot="win"><span aria-hidden="true">III</span>Sinking</button>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Captain Ahab</legend>
-        <div>
-          <button type="button" aria-pressed="false" data-role="ahab" data-shot="miss"><span aria-hidden="true">IV</span>Miss</button>
-          <button type="button" aria-pressed="false" data-role="ahab" data-shot="hit"><span aria-hidden="true">V</span>Hit</button>
-          <button type="button" aria-pressed="false" data-role="ahab" data-shot="win"><span aria-hidden="true">VI</span>Final dive</button>
-        </div>
-      </fieldset>
+    <div class="scenes" role="group" aria-label="Moby Dick’s scenes">
+      <button type="button" aria-pressed="false" data-role="moby" data-shot="miss"><small><span aria-hidden="true">I</span>Miss</small>Pass wide</button>
+      <button type="button" aria-pressed="false" data-role="moby" data-shot="hit"><small><span aria-hidden="true">II</span>Hit</small>Ram the hull</button>
+      <button type="button" aria-pressed="false" data-role="moby" data-shot="win"><small><span aria-hidden="true">III</span>Victory</small>Sink the Pequod</button>
+    </div>
+    <div class="scenes" role="group" aria-label="Captain Ahab’s scenes" hidden>
+      <button type="button" aria-pressed="false" data-role="ahab" data-shot="miss"><small><span aria-hidden="true">IV</span>Miss</small>Cast wide</button>
+      <button type="button" aria-pressed="false" data-role="ahab" data-shot="hit"><small><span aria-hidden="true">V</span>Hit</small>Harpoon strike</button>
+      <button type="button" aria-pressed="false" data-role="ahab" data-shot="win"><small><span aria-hidden="true">VI</span>Victory</small>Final dive</button>
     </div>
     <div class="ornament" aria-hidden="true">
       <svg viewBox="0 0 48 48">
@@ -167,20 +182,42 @@
 
     const c = document.querySelector('canvas').getContext('2d');
     c.scale(2, 2);
-    const buttons = [...document.querySelectorAll('[data-shot]')];
+    const sides = document.querySelectorAll('input[name="role"]');
+    const groups = document.querySelectorAll('.scenes');
+    const allShots = [...document.querySelectorAll('[data-shot]')];
     const control = document.querySelector('#control');
     const caption = document.querySelector('#caption');
     const plate = document.querySelector('#plate');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const titles = {
-      wake: 'He passes wide, leaving a white road on the sea.',
-      ram: 'One blow, and the timbers of the Pequod groan.',
-      sink: 'The hull gives way. The sea closes over the mast.',
-      'harpoon-miss': 'The iron finds only the deep.',
-      'harpoon-hit': 'The line snaps taut as the White Whale plunges.',
-      dive: 'The flukes lift once, then slip beneath the foam.'
+      wake: 'You pass wide of the Pequod. Her hull is untouched.',
+      ram: 'You ram the Pequod. Her timbers splinter under the blow.',
+      sink: 'Your last blow splits the Pequod. The sea takes her under.',
+      'harpoon-miss': 'Your harpoon falls short. Moby Dick slips beneath the foam.',
+      'harpoon-hit': 'Your harpoon finds Moby Dick. The line pulls taut.',
+      dive: 'Your last harpoon holds fast as Moby Dick makes his final dive.'
     };
-    let frame = null, opening;
+    let frame = null, opening, buttons, side;
+    function showRole() {
+      const whale = side === 'moby';
+      plate.textContent = whale ? 'Plates I–III' : 'Plates IV–VI';
+      caption.textContent = whale ? 'You are Moby Dick. The Pequod lies ahead.'
+        : 'You are Captain Ahab. The White Whale rises before you.';
+      allShots.forEach(b => b.setAttribute('aria-pressed', 'false'));
+      paintScene(c, { role: side });
+    }
+    function choose(role) {
+      stop();
+      side = role === 'ahab' ? 'ahab' : 'moby';
+      sides.forEach(input => { input.checked = input.value === side; });
+      document.querySelectorAll('nav a').forEach(link => {
+        link.setAttribute('href', link.getAttribute('href').split('?')[0] + '?role=' + side);
+      });
+      buttons = allShots.filter(b => b.dataset.role === side);
+      groups.forEach(group => { group.hidden = !group.contains(buttons[0]); });
+      showRole();
+      if (!reduced.matches) opening = setTimeout(() => play(0, true), 1000);
+    }
     function play(index, all) {
       clearTimeout(opening);
       cancelAnimationFrame(frame);
@@ -188,7 +225,7 @@
       const hit = shot !== 'miss';
       const status = shot === 'win' ? 'won' : 'playing';
       const [{ action, duration }] = planStrike({ role, hit, status });
-      const day = index % 3;
+      const day = index;
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
       plate.textContent = 'Plate ' + buttons[index].querySelector('span').textContent;
       caption.textContent = titles[action];
@@ -202,12 +239,7 @@
         else if (all && index + 1 < buttons.length) play(index + 1, true);
         else {
           stop();
-          if (all) {
-            paintScene(c, {});
-            plate.textContent = 'Plates I–VI';
-            caption.textContent = 'Choose a scene to watch it again.';
-            buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
-          }
+          if (all) showRole();
         }
       }
       frame = requestAnimationFrame(tick);
@@ -219,11 +251,18 @@
       control.classList.remove('playing');
       control.textContent = 'Play all';
     }
-    buttons.forEach((button, index) => button.addEventListener('click', () => play(index, false)));
+    allShots.forEach(button => button.addEventListener('click', () => {
+      if (button.dataset.role === side) play(buttons.indexOf(button), false);
+    }));
+    sides.forEach(input => input.addEventListener('change', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('role', input.value);
+      history.replaceState(null, '', url);
+      choose(input.value);
+    }));
     control.addEventListener('click', () => frame === null ? play(0, true) : stop());
     reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
-    paintScene(c, {});
-    if (!reduced.matches) opening = setTimeout(() => play(0, true), 1000);
+    choose(new URL(location.href).searchParams.get('role'));
   </script>
 </body>
 </html>
